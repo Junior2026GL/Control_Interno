@@ -21,6 +21,8 @@ function revisarColumnas(body, res, seguir) {
   const pruebas = [];
   if (normResumen(body.detalle_resumen).length) pruebas.push(['detalle_resumen', 'viaticos']);
   if (Array.isArray(body.detalle) && traeDiasPorRenglon(body.detalle)) pruebas.push(['dias', 'viaticos_detalle']);
+  if (normHora(body.hora_salida))  pruebas.push(['hora_salida', 'viaticos']);
+  if (normHora(body.hora_regreso)) pruebas.push(['hora_regreso', 'viaticos']);
   const probar = (i) => {
     if (i >= pruebas.length) return seguir();
     const [columna, tabla] = pruebas[i];
@@ -39,6 +41,19 @@ function guardarResumen(id, body, cb) {
   const filas = normResumen(body.detalle_resumen);
   db.query('UPDATE viaticos SET detalle_resumen = ? WHERE id = ?', [filas.length ? JSON.stringify(filas) : null, id],
     (e) => cb(e && !(e.code === 'ER_BAD_FIELD_ERROR' && !filas.length) ? e : null));
+}
+
+// Horas de salida y regreso del viaje, en formato 24 h "HH:MM" (opcionales)
+function normHora(h) {
+  const s = sanitize(h);
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s : null;
+}
+// Igual que el resumen: solo se actualiza si el formulario envió las horas
+function guardarHoras(id, body, cb) {
+  if (body.hora_salida === undefined && body.hora_regreso === undefined) return cb(null);
+  const salida = normHora(body.hora_salida), regreso = normHora(body.hora_regreso);
+  db.query('UPDATE viaticos SET hora_salida = ?, hora_regreso = ? WHERE id = ?', [salida, regreso, id],
+    (e) => cb(e && !(e.code === 'ER_BAD_FIELD_ERROR' && !salida && !regreso) ? e : null));
 }
 
 // Montos por día de un renglón del detalle: [{ fecha, monto }]
@@ -234,7 +249,10 @@ exports.create = (req, res) => {
       const resumenPromise = new Promise((resolve, reject) =>
         guardarResumen(vId, req.body, (e) => e ? reject(e) : resolve())
       );
-      Promise.all([insertarDetalle(vId, detalle), ...diasPromises, resumenPromise])
+      const horasPromise = new Promise((resolve, reject) =>
+        guardarHoras(vId, req.body, (e) => e ? reject(e) : resolve())
+      );
+      Promise.all([insertarDetalle(vId, detalle), ...diasPromises, resumenPromise, horasPromise])
         .then(() => {
           logEvent({ usuario_id: req.user.id, usuario_nombre: req.user.nombre || null, accion: 'CREAR', modulo: 'viaticos', detalle: `Creó viático — ${motivo_viaje}, ${lugar}`, ip: getClientIP(req), metodo: req.method, ruta: req.originalUrl, resultado: 'EXITO' });
           res.status(201).json({ message: 'Viático creado.', id: vId });
@@ -352,8 +370,11 @@ exports.update = (req, res) => {
           const resumenP = new Promise((resolve, reject) =>
             guardarResumen(id, req.body, (e) => e ? reject(e) : resolve())
           );
+          const horasP = new Promise((resolve, reject) =>
+            guardarHoras(id, req.body, (e) => e ? reject(e) : resolve())
+          );
 
-          Promise.all([insertarDetalle(id, detalle), ...diasP, resumenP])
+          Promise.all([insertarDetalle(id, detalle), ...diasP, resumenP, horasP])
             .then(() => {
               logEvent({ usuario_id: req.user.id, usuario_nombre: req.user.nombre || null, accion: 'ACTUALIZAR', modulo: 'viaticos', detalle: `Actualizó viático ID #${id} — ${motivo_viaje}`, ip: getClientIP(req), metodo: req.method, ruta: req.originalUrl, resultado: 'EXITO' });
               res.json({ message: 'Viático actualizado.' });

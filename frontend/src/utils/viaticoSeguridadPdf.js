@@ -23,7 +23,7 @@ function fmtFecha(s) {
   return `${d}/${m}/${y}`;
 }
 /* "13:13" → "01:13 PM" (el input de hora guarda 24 h) */
-function fmtHora(h) {
+export function fmtHora(h) {
   const m = /^(\d{1,2}):(\d{2})/.exec(String(h || '').trim());
   if (!m) return '';
   const hh = parseInt(m[1], 10);

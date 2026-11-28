@@ -1,6 +1,6 @@
 ﻿import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { limitesContenido } from './viaticoSeguridadPdf';
+import { limitesContenido, fmtHora } from './viaticoSeguridadPdf';
 
 /* PDF de Viáticos Internacionales, con el mismo estilo que el recibo de Viáticos Nacionales */
 
@@ -178,14 +178,16 @@ function dibujar(doc, v, logoData, k) {
   cell('LUGAR', mayus(v.lugar), 0, CW * 0.6); cell('CARGO', mayus(v.cargo), CW * 0.6, CW * 0.4); y += RH;
   cell('NOMBRE', mayus(nombre), 0, CW * 0.68, 34, V(6.8), true);
   cell('IDENTIDAD', v.identidad || '', CW * 0.68, CW * 0.32, 22, V(6.8)); y += V(6.8);
-  const PL = 34, tercio = (CW - PL) / 3;
+  const PL = 34, quinto = (CW - PL) / 5;
   doc.setFillColor(...GRIS); doc.rect(M, y, PL, RH, 'F');
   doc.setDrawColor(...AZUL_L); doc.setLineWidth(0.2); doc.rect(M, y, PL, RH, 'S');
   doc.setFont('helvetica', 'bold'); doc.setFontSize(F(6)); doc.setTextColor(...ETIQ);
   doc.text('PERÍODO DE TIEMPO:', M + 1.5, y + RH * 0.66);
-  cell('DESDE', fmtFecha(v.fecha_inicio), PL, tercio, 14);
-  cell('HASTA', fmtFecha(v.fecha_fin), PL + tercio, tercio, 14);
-  cell('DÍAS', v.periodo_dias != null ? String(num(v.periodo_dias)) : '', PL + 2 * tercio, tercio, 14);
+  cell('DESDE', fmtFecha(v.fecha_inicio), PL, quinto, 14);
+  cell('HASTA', fmtFecha(v.fecha_fin), PL + quinto, quinto, 14);
+  cell('HORA DE SALIDA', fmtHora(v.hora_salida) || '-', PL + 2 * quinto, quinto, 26);
+  cell('HORA DE REGRESO', fmtHora(v.hora_regreso) || '-', PL + 3 * quinto, quinto, 28);
+  cell('DÍAS', v.periodo_dias != null ? String(num(v.periodo_dias)) : '', PL + 4 * quinto, quinto, 14);
   y += RH + V(2.5);
 
   /* ─ CUADRITO DE RESUMEN ─ */

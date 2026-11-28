@@ -10,8 +10,10 @@ import api from '../api/axios';
 import Navbar from '../components/Navbar';
 import Seccion from '../components/SeccionFormulario';
 import DiasBadge from '../components/DiasBadge';
+import HoraExacta from '../components/HoraExacta';
 import { AuthContext } from '../context/AuthContext';
 import { generarPdfViatico } from '../utils/viaticoPdf';
+import { fmtHora } from '../utils/viaticoSeguridadPdf';
 import './Bodegas.css';
 import './ViaticosNacionales.css';
 import './ViaticosSeguridad.css';
@@ -99,6 +101,8 @@ function buildEmptyForm(userName) {
     periodo_dias: '',         // se calcula con las fechas (último día medio) y se puede editar
     fecha_inicio: '',         // período del viaje: una columna por día
     fecha_fin: '',
+    hora_salida: '',
+    hora_regreso: '',
     tasa_cambio: '',
     notas: '2',               // cuáles salen en el PDF: '1', '2' o 'ambas'
     nota1: NOTA1_DEFAULT,
@@ -261,6 +265,8 @@ export default function Viaticos() {
       diputado_id:  form.diputado_id,
       fecha_inicio: form.fecha_inicio,
       fecha_fin:    form.fecha_fin,
+      hora_salida:  form.hora_salida,
+      hora_regreso: form.hora_regreso,
       cargo:        form.cargo,
       tasa_cambio:  parseFloat(form.tasa_cambio),
       nota1:        form.notas === '2' ? '' : form.nota1,    // la nota no elegida se guarda vacía
@@ -367,6 +373,8 @@ export default function Viaticos() {
         periodo_dias:   v.periodo_dias != null ? String(v.periodo_dias) : '',
         fecha_inicio:   (v.fecha_inicio || '').substring(0, 10),
         fecha_fin:      (v.fecha_fin || '').substring(0, 10),
+        hora_salida:    v.hora_salida || '',
+        hora_regreso:   v.hora_regreso || '',
         tasa_cambio:    v.tasa_cambio || '',
         notas:          v.nota1?.trim() ? (v.nota2?.trim() ? 'ambas' : '1') : '2',
         nota1:          v.nota1?.trim() ? v.nota1 : NOTA1_DEFAULT,
@@ -530,6 +538,12 @@ export default function Viaticos() {
                   <span className="vt-view-lbl">Período</span>
                   <span className="vt-view-val">{formatDate(viewData.fecha_inicio)} – {formatDate(viewData.fecha_fin)} ({viewData.periodo_dias} días)</span>
                 </div>
+                {(viewData.hora_salida || viewData.hora_regreso) && (
+                  <div className="vt-view-row">
+                    <span className="vt-view-lbl">Horario</span>
+                    <span className="vt-view-val">Salida: {fmtHora(viewData.hora_salida) || '-'} · Regreso: {fmtHora(viewData.hora_regreso) || '-'}</span>
+                  </div>
+                )}
                 <div className="vt-view-row">
                   <span className="vt-view-lbl">Tasa de Cambio</span>
                   <span className="vt-view-val">L {viewData.tasa_cambio} por $1</span>
@@ -686,6 +700,18 @@ export default function Viaticos() {
                       <input type="date" className="vs-input" min="2000-01-01" max="2099-12-31" value={form.fecha_fin}
                         onChange={e => setCampo('fecha_fin', e.target.value)} />
                     </div>
+                    <div className="vs-field">
+                      <label className="vs-label">Hora de salida</label>
+                      <HoraExacta valor={form.hora_salida} rapidas={['06:00', '07:00', '08:00', '09:00']}
+                        onCambio={v => setCampo('hora_salida', v)} />
+                    </div>
+                    <div className="vs-field">
+                      <label className="vs-label">Hora de regreso</label>
+                      <HoraExacta valor={form.hora_regreso} rapidas={['12:00', '15:00', '17:00', '20:00']}
+                        onCambio={v => setCampo('hora_regreso', v)} />
+                    </div>
+                  </div>
+                  <div className="vs-row-2">
                     <div className="vs-field">
                       <label className="vs-label">Período de tiempo (días) <span className="vs-req">*</span></label>
                       <input type="number" className="vs-input" step="0.5" min="0.5" value={form.periodo_dias}
