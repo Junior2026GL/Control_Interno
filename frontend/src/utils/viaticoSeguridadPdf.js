@@ -22,6 +22,12 @@ function fmtFecha(s) {
   const [y, m, d] = String(s).split('T')[0].split('-');
   return `${d}/${m}/${y}`;
 }
+/* Nombre del PDF descargado: Viatico_Nacional_NOMBRE_DE_LA_PERSONA_29-11-2026.pdf */
+export function nombreArchivo(tipo, persona, fecha) {
+  return [tipo, persona, fmtFecha(fecha).replace(/\//g, '-')]
+    .map(x => String(x || '').replace(/[\\/:*?"<>|.]+/g, ' ').trim().replace(/\s+/g, '_'))
+    .filter(Boolean).join('_') + '.pdf';
+}
 /* "13:13" → "01:13 PM" (el input de hora guarda 24 h) */
 export function fmtHora(h) {
   const m = /^(\d{1,2}):(\d{2})/.exec(String(h || '').trim());
@@ -456,5 +462,5 @@ export async function generarReciboSeguridadPdf(rec, logoDataUrl) {
 
   const doc = nuevo();
   dibujar(doc, rec, logoDataUrl, k);
-  doc.save(`recibo_viaticos_seguridad_${(rec.numero_identidad || '').slice(-6)}_${String(rec.periodo_desde || '').slice(0, 10)}.pdf`);
+  doc.save(nombreArchivo('Viatico_Nacional', rec.nombre_beneficiario, rec.periodo_desde));
 }

@@ -1,6 +1,6 @@
 ﻿import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { limitesContenido, fmtHora } from './viaticoSeguridadPdf';
+import { limitesContenido, fmtHora, nombreArchivo } from './viaticoSeguridadPdf';
 
 /* PDF de Viáticos Internacionales, con el mismo estilo que el recibo de Viáticos Nacionales */
 
@@ -406,5 +406,5 @@ export async function generarPdfViatico(v) {
 
   const doc = nuevo();
   dibujar(doc, v, logoData, k);
-  doc.save('viatico_' + (v.diputado_nombre || 'doc').replace(/\s+/g, '_') + '_' + fmtFecha(v.fecha_inicio) + '.pdf');
+  doc.save(nombreArchivo('Viatico_al_Exterior', v.diputado_nombre, v.fecha_inicio));
 }
