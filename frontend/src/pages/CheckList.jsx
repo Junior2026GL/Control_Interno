@@ -426,19 +426,29 @@ export default function CheckList() {
     doc.setLineWidth(0.2);
     doc.line(infoX + 3, y + 10, infoX + INFO_W - 3, y + 10);
 
-    // caja con número
-    const NB_X = infoX + 4;
-    const NB_W = INFO_W - 8;
-    const NB_Y = y + 13;
-    const NB_H = 11;
-    doc.setFillColor(...BLANCO);
-    doc.setDrawColor(...AZUL);
-    doc.setLineWidth(0.5);
-    doc.rect(NB_X, NB_Y, NB_W, NB_H, 'FD');
+    // Recuadro del número (mismo diseño que SAP Transferencia): pestaña azul con "N°"
+    const NB_X = infoX + 4, NB_W = INFO_W - 8, NB_Y = y + 12, NB_H = 13;
+    const NB_TAB = 13, NB_R = 1.5;
+    doc.setFillColor(...AZUL);
+    doc.roundedRect(NB_X, NB_Y, NB_W, NB_H, NB_R, NB_R, 'F');
+    doc.setFillColor(...GBKG);
+    doc.roundedRect(NB_X + NB_TAB, NB_Y + 0.5, NB_W - NB_TAB - 0.5, NB_H - 1, NB_R - 0.4, NB_R - 0.4, 'F');
+    doc.rect(NB_X + NB_TAB, NB_Y + 0.5, 3, NB_H - 1, 'F');         // lado recto junto a la pestaña
+    const baseNum = (tam) => NB_Y + NB_H / 2 + (tam * 0.3528 * 0.711) / 2;
     doc.setFont('Roboto', 'bold');
-    doc.setFontSize(14);
+    doc.setFontSize(12);
+    doc.setTextColor(...BLANCO);
+    doc.text('N°', NB_X + NB_TAB / 2, baseNum(12), { align: 'center' });
+
+    // Número con año: separa los dígitos y reduce la letra si no cabe
+    const numTxt = String(cl.numero || 0).padStart(4, '0') + '-' + anio;
+    const NB_SEP = 0.7, libre = NB_W - NB_TAB - 4;
+    let tamNum = 19;
+    const anchoNum = () => doc.getTextWidth(numTxt) + NB_SEP * (numTxt.length - 1);
+    doc.setFontSize(tamNum);
+    while (anchoNum() > libre && tamNum > 10) doc.setFontSize(--tamNum);
     doc.setTextColor(...AZUL);
-    doc.text(String(cl.numero || 0).padStart(4, '0') + '-' + anio, infoMid, NB_Y + NB_H - 2, { align: 'center' });
+    doc.text(numTxt, NB_X + NB_TAB + (NB_W - NB_TAB - anchoNum()) / 2, baseNum(tamNum), { charSpace: NB_SEP });
 
     doc.setDrawColor(210, 220, 235);
     doc.setLineWidth(0.2);
