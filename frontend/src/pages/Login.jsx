@@ -90,7 +90,7 @@ export default function Login() {
 
           <div className="login-header">
             <div className="logo-ring">
-              {reto ? <LuShieldCheck size={32} strokeWidth={1.7} /> : <LuUserRound size={32} strokeWidth={1.7} />}
+              {reto ? <LuShieldCheck size={26} strokeWidth={1.8} /> : <LuUserRound size={26} strokeWidth={1.8} />}
             </div>
             <span className="system-badge">SCICN</span>
             <h1>{reto ? 'Verificación' : 'Iniciar Sesión'}</h1>
@@ -134,7 +134,7 @@ export default function Login() {
                 <button type="submit" className="login-btn" disabled={loading || !codigoCompleto}>
                   {loading
                     ? <><span className="btn-spinner" /> Verificando…</>
-                    : <>Verificar <LuArrowRight className="btn-flecha" size={18} /></>
+                    : <>Verificar <LuArrowRight className="btn-flecha" size={16} /></>
                   }
                 </button>
 
@@ -189,7 +189,7 @@ export default function Login() {
                   tabIndex={-1}
                   aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
-                  {showPass ? <LuEyeOff size={18} /> : <LuEye size={18} />}
+                  {showPass ? <LuEyeOff size={17} /> : <LuEye size={17} />}
                 </button>
               </div>
             </div>
@@ -199,7 +199,7 @@ export default function Login() {
             <button type="submit" className="login-btn" disabled={loading}>
               {loading
                 ? <><span className="btn-spinner" /> Verificando…</>
-                : <>Iniciar Sesión <LuArrowRight className="btn-flecha" size={18} /></>
+                : <>Iniciar Sesión <LuArrowRight className="btn-flecha" size={16} /></>
               }
             </button>
 
@@ -211,7 +211,7 @@ export default function Login() {
           </form>
 
           <footer className="login-footer">
-            © 2026 Sistema Control Interno · Todos los derechos reservados
+            © 2026 Sistema Control Interno&nbsp;· Todos los derechos reservados
             <span className="login-version">v1.0.0</span>
           </footer>
         </div>

@@ -115,8 +115,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f4f7fb;
+  background:
+    radial-gradient(420px 320px at 100% 0%, rgba(59, 108, 199, 0.12), transparent 70%),
+    radial-gradient(380px 300px at 0% 100%, rgba(39, 76, 141, 0.09), transparent 70%),
+    #f5f8fc;
   padding: 32px 24px;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
 }
 
 /* Card */
@@ -124,10 +128,11 @@
   width: 100%;
   max-width: 400px;
   background: #fff;
+  border: 1px solid #e6ecf6;
   border-radius: 20px;
   box-shadow:
-    0 8px 40px rgba(39,76,141,0.13),
-    0 1px 0 rgba(0,0,0,0.04);
+    0 20px 50px rgba(23, 49, 99, 0.10),
+    0 2px 6px rgba(23, 49, 99, 0.04);
   overflow: hidden;
   animation: cardIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -138,7 +143,7 @@
 }
 
 .card-accent {
-  height: 5px;
+  height: 4px;
   background: linear-gradient(90deg, #0f2744 0%, #274C8D 50%, #1e4a9a 100%);
   position: relative;
   overflow: hidden;
@@ -174,8 +179,8 @@
 }
 
 .logo-ring {
-  width: 68px;
-  height: 68px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: linear-gradient(135deg, #274C8D, #1e3f7a);
   display: flex;
@@ -183,40 +188,42 @@
   justify-content: center;
   color: white;
   box-shadow:
-    0 0 0 4px #fff,
-    0 0 0 6px rgba(212, 168, 74, 0.65),
-    0 10px 26px rgba(39, 76, 141, 0.38);
-  margin-bottom: 10px;
+    0 0 0 3px #fff,
+    0 0 0 4px rgba(212, 168, 74, 0.6),
+    0 6px 16px rgba(39, 76, 141, 0.22);
+  margin-bottom: 8px;
 }
 
 .login-header h1 {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.3px;
-  line-height: 1;
+  color: #0b1736;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 .system-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 14px;
-  background: #274C8D;
-  color: #fff;
+  padding: 3px 12px 3px 15px;
+  background: #eef3fb;
+  border: 1px solid #d5e0f2;
+  color: #274C8D;
   font-family: 'Rajdhani', 'Segoe UI', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.30em;
-  border-radius: 4px;
+  border-radius: 999px;
   text-transform: uppercase;
-  box-shadow: 0 2px 8px rgba(39,76,141,0.30);
 }
 
 .subtitle {
-  font-size: 12.5px;
-  color: #94a3b8;
-  letter-spacing: 0.05em;
-  font-weight: 500;
+  font-size: 13px;
+  margin-top: -4px;
+  color: #64748b;
+  font-weight: 400;
+  text-align: center;
+  line-height: 1.5;
 }
 
 /* Form */
@@ -234,11 +241,9 @@
 }
 
 .field-group label {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #475569;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
 }
 
 .field-wrap {
@@ -249,27 +254,24 @@
 
 .field-icon {
   position: absolute;
-  left: 9px;
-  width: 34px;
-  height: 34px;
-  padding: 8px;
-  border-radius: 9px;
-  background: #eaf0fa;
-  color: #274C8D;
+  left: 13px;
+  width: 17px;
+  height: 17px;
+  color: #8292ad;
   pointer-events: none;
-  transition: background 0.2s, color 0.2s;
+  transition: color 0.2s;
   flex-shrink: 0;
 }
 
 .field-wrap input {
   width: 100%;
-  height: 52px;
-  padding: 0 48px 0 54px;
-  border: 1.5px solid #dbe3ef;
-  border-radius: 13px;
-  font-size: 14.5px;
+  height: 44px;
+  padding: 0 44px 0 40px;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  font-size: 14px;
   color: #0f172a;
-  background: #f8fafc;
+  background: #f7f9fd;
   font-family: inherit;
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
@@ -280,23 +282,23 @@
 .field-wrap input:disabled { opacity: 0.7; }
 .field-wrap input:-webkit-autofill {
   -webkit-text-fill-color: #0f172a;
-  box-shadow: 0 0 0 40px #f8fafc inset;
+  box-shadow: 0 0 0 40px #f7f9fd inset;
 }
 
 .field-wrap input:focus {
   outline: none;
   border-color: #274C8D;
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(39, 76, 141, 0.14);
+  box-shadow: 0 0 0 3px rgba(39, 76, 141, 0.12);
 }
 
-.field-wrap:focus-within .field-icon { background: #274C8D; color: #fff; }
+.field-wrap:focus-within .field-icon { color: #274C8D; }
 
 .toggle-pass {
   position: absolute;
-  right: 9px;
-  width: 34px;
-  height: 34px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
   background: none;
   border: none;
   cursor: pointer;
@@ -344,28 +346,28 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  height: 52px;
+  height: 44px;
   margin-top: 4px;
-  background: linear-gradient(135deg, #274C8D, #1e3f7a);
+  background: #274C8D;
   color: white;
   border: none;
-  border-radius: 13px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
-  box-shadow: 0 6px 22px rgba(39, 76, 141, 0.38);
+  transition: background 0.18s, box-shadow 0.18s, opacity 0.18s;
+  box-shadow: 0 2px 8px rgba(39, 76, 141, 0.22);
 }
 
 .login-btn:not(:disabled):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(39, 76, 141, 0.52);
+  background: #1e3f7a;
+  box-shadow: 0 4px 14px rgba(39, 76, 141, 0.3);
 }
 
 .login-btn:not(:disabled):active {
-  transform: translateY(0);
-  box-shadow: 0 4px 12px rgba(39, 76, 141, 0.3);
+  background: #18356a;
+  box-shadow: none;
 }
 
 .btn-flecha { transition: transform 0.18s; }
@@ -403,10 +405,10 @@
   align-items: center;
   gap: 6px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #274C8D;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
   transition: color 0.2s;
 }
 
@@ -439,10 +441,11 @@
 .login-footer {
   text-align: center;
   padding: 14px 40px 20px;
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 1.5;
   color: #94a3b8;
   border-top: 1px solid #f1f5f9;
-  letter-spacing: 0.01em;
+  text-wrap: balance;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -468,5 +471,6 @@
   .login-right { width: 100%; padding: 24px 16px; }
   .login-header { padding: 28px 28px 18px; }
   .login-form { padding: 4px 28px 24px; }
+  .field-wrap input { font-size: 16px; } /* evita el zoom automático en iPhone */
   .login-footer { padding: 12px 28px 18px; }
 }
