@@ -102,15 +102,20 @@ export async function generarSapPdf(sap, generadoPor, imprimir = false) {
   doc.line(infoX, y + 4, infoX, y + HDR_H - 4);
   fuente('bold', 11, AZUL); doc.text('SAP TRANSFERENCIA', infoMid, y + 8, { align: 'center' });
   doc.setDrawColor(210, 220, 235); doc.setLineWidth(0.2); doc.line(infoX + 3, y + 10, infoX + INFO_W - 3, y + 10);
-  // Recuadro del número: fondo suave, borde doble y letra tipo código, centrado en horizontal y en vertical
-  const NB_X = infoX + 4, NB_Y = y + 12, NB_W = INFO_W - 8, NB_H = 13, NB_FS = 18;
-  doc.setFillColor(...GBKG); doc.setDrawColor(...AZUL); doc.setLineWidth(0.7);
-  doc.rect(NB_X, NB_Y, NB_W, NB_H, 'FD');
-  doc.setDrawColor(130, 155, 205); doc.setLineWidth(0.2);
-  doc.rect(NB_X + 1, NB_Y + 1, NB_W - 2, NB_H - 2, 'S');
-  doc.setFont('courier', 'bold'); doc.setFontSize(NB_FS); doc.setTextColor(...AZUL);
-  const altoDigito = NB_FS * 0.3528 * 0.62;                       // alto aproximado de un dígito, en mm
-  doc.text(String(sap.numero || 0).padStart(4, '0'), NB_X + NB_W / 2, NB_Y + NB_H / 2 + altoDigito / 2, { align: 'center' });
+  // Recuadro del número: pestaña azul con "N°" y el número sobre fondo claro
+  const NB_X = infoX + 4, NB_Y = y + 12, NB_W = INFO_W - 8, NB_H = 13, NB_FS = 21;
+  const NB_TAB = 13, NB_R = 1.5;
+  doc.setFillColor(...AZUL); doc.roundedRect(NB_X, NB_Y, NB_W, NB_H, NB_R, NB_R, 'F');
+  doc.setFillColor(...GBKG);
+  doc.roundedRect(NB_X + NB_TAB, NB_Y + 0.5, NB_W - NB_TAB - 0.5, NB_H - 1, NB_R - 0.4, NB_R - 0.4, 'F');
+  doc.rect(NB_X + NB_TAB, NB_Y + 0.5, 3, NB_H - 1, 'F');           // lado recto junto a la pestaña
+  fuente('bold', 12, BLANCO);
+  doc.text('N°', NB_X + NB_TAB / 2, NB_Y + NB_H / 2 + (12 * 0.3528 * 0.711) / 2, { align: 'center' });
+  // Número centrado, con los dígitos separados (charSpace no cuenta en align: 'center')
+  const numTxt = String(sap.numero || 0).padStart(4, '0'), NB_SEP = 1.4;
+  fuente('bold', NB_FS, AZUL);
+  const anchoNum = doc.getTextWidth(numTxt) + NB_SEP * (numTxt.length - 1);
+  doc.text(numTxt, NB_X + NB_TAB + (NB_W - NB_TAB - anchoNum) / 2, NB_Y + NB_H / 2 + (NB_FS * 0.3528 * 0.711) / 2, { charSpace: NB_SEP });
   doc.setDrawColor(210, 220, 235); doc.setLineWidth(0.2); doc.line(infoX + 3, y + 27, infoX + INFO_W - 3, y + 27);
   fuente('bold', 7, [100, 120, 160]); doc.text('GENERADO POR', infoMid, y + 31.5, { align: 'center' });
   fuente('bold', 8, AZUL); doc.text(String(generadoPor || 'Sistema').toUpperCase(), infoMid, y + 37, { align: 'center' });
