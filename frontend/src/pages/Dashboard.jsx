@@ -9,6 +9,7 @@ import {
 } from 'react-icons/lu';
 import Navbar from '../components/Navbar';
 import AvisoDosPasos from '../components/AvisoDosPasos';
+import IconoSap from '../components/IconoSap';
 import SnowEffect from '../components/SnowEffect';
 import ChristmasLights from '../components/ChristmasLights';
 import ChristmasScenery from '../components/ChristmasScenery';
@@ -163,7 +164,7 @@ const ALL_MODULES = [
     label: 'SAP Transferencia',
     clave: 'sap-transferencia',
     description: 'Solicitud de Asignación Presupuestaria — Transferencia',
-    icon: LuClipboardCheck,
+    icon: IconoSap,
     gradient: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
   },
   {
