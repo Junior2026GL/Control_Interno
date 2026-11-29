@@ -2,10 +2,7 @@ import { useState, useContext } from 'react';
 import api from '../api/axios';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import {
-  FiUser, FiLock, FiEye, FiEyeOff, FiAlertCircle, FiAlertTriangle, FiShield,
-  FiArrowRight, FiArrowLeft, FiKey, FiSmartphone,
-} from 'react-icons/fi';
+import { FiUser, FiLock, FiEye, FiEyeOff, FiAlertCircle, FiAlertTriangle, FiShield } from 'react-icons/fi';
 import './Login.css';
 
 export default function Login() {
@@ -65,54 +62,55 @@ export default function Login() {
 
   const codigoCompleto = codigo.replace(/[\s-]/g, '').length === (usarRespaldo ? 10 : 6);
   const errorPill = error && (
-    <div className={`lg-error${bloqueado ? ' lg-error--bloqueo' : ''}`} role="alert">
-      {bloqueado ? <FiAlertTriangle size={17} /> : <FiAlertCircle size={17} />}
+    <div className={`error-pill${bloqueado ? ' error-pill--locked' : ''}`}>
+      {bloqueado ? <FiAlertTriangle size={15} /> : <FiAlertCircle size={15} />}
       <span>{error}</span>
     </div>
   );
 
   return (
-    <div className="lg-page">
+    <div className="login-bg">
 
-      {/* ── Portada institucional ── */}
-      <div className="lg-hero">
-        <div className="lg-hero-texto">
-          <span className="lg-hero-linea" />
+      {/* ── Panel izquierdo ── */}
+      <div className="login-left">
+        <div className="login-left-texto">
+          <span className="login-left-linea" />
           <h2>Sistema de Control Interno</h2>
           <p>Pagaduría Especial</p>
         </div>
       </div>
 
-      {/* ── Formulario ── */}
-      <main className="lg-panel">
-        <div className="lg-caja" key={reto ? 'codigo' : 'credenciales'}>
+      {/* ── Panel derecho ── */}
+      <div className="login-right">
+        <div className="login-card">
+          <div className="card-accent" />
 
-          <div className="lg-marca">
-            <img src="/logo-congreso.png.png" alt="Congreso Nacional" />
-            <span>SCICN</span>
-          </div>
-
-          <header className="lg-encabezado">
-            {reto && <div className="lg-icono"><FiShield size={26} /></div>}
-            <h1>{reto ? 'Verificación' : 'Iniciar sesión'}</h1>
-            <p>
-              {!reto && 'Ingresa tus credenciales para continuar'}
+          <div className="login-header">
+            <div className="logo-ring">
+              <FiUser size={28} strokeWidth={1.8} />
+            </div>
+            <span className="system-badge">SCICN</span>
+            <h1>{reto ? 'Verificación' : 'Iniciar Sesión'}</h1>
+            <span className="subtitle">
+              {!reto && 'Ingresa tus credenciales'}
               {reto && (usarRespaldo
                 ? 'Escribe uno de tus códigos de respaldo'
                 : 'Escribe el código de tu aplicación de autenticación')}
-            </p>
-          </header>
+            </span>
+          </div>
 
-          <form onSubmit={handleSubmit} className="lg-form" noValidate>
+          <form onSubmit={handleSubmit} className="login-form" noValidate>
 
             {reto ? (
               <>
-                <div className="lg-campo">
+                <div className="field-group">
                   <label htmlFor="codigo">{usarRespaldo ? 'Código de respaldo' : 'Código de 6 dígitos'}</label>
-                  <div className="lg-entrada lg-entrada--codigo">
+                  <div className="field-wrap">
+                    <FiShield className="field-icon" size={16} />
                     <input
                       key={usarRespaldo ? 'respaldo' : 'app'}
                       id="codigo"
+                      className="input-codigo"
                       type="text"
                       inputMode={usarRespaldo ? 'text' : 'numeric'}
                       autoComplete="one-time-code"
@@ -130,89 +128,90 @@ export default function Login() {
 
                 {errorPill}
 
-                <button type="submit" className="lg-boton" disabled={loading || !codigoCompleto}>
+                <button type="submit" className="login-btn" disabled={loading || !codigoCompleto}>
                   {loading
-                    ? <><span className="lg-girando" /> Verificando…</>
-                    : <>Verificar <FiArrowRight size={18} /></>
+                    ? <><span className="btn-spinner" /> Verificando…</>
+                    : 'Verificar'
                   }
                 </button>
 
-                <button type="button" className="lg-boton-alterno" disabled={loading}
-                  onClick={() => { setUsarRespaldo(v => !v); setCodigo(''); setError(''); }}>
-                  {usarRespaldo
-                    ? <><FiSmartphone size={16} /> Usar el código de la aplicación</>
-                    : <><FiKey size={16} /> Usar un código de respaldo</>}
-                </button>
-
-                <button type="button" className="lg-enlace lg-volver" disabled={loading}
-                  onClick={() => { volverAlInicio(); setError(''); setBloqueado(false); }}>
-                  <FiArrowLeft size={15} /> Volver
-                </button>
+                <div className="forgot-row dos-pasos-enlaces">
+                  <button type="button" className="forgot-link" disabled={loading}
+                    onClick={() => { setUsarRespaldo(v => !v); setCodigo(''); setError(''); }}>
+                    {usarRespaldo ? 'Usar el código de la aplicación' : 'Usar un código de respaldo'}
+                  </button>
+                  <button type="button" className="forgot-link" disabled={loading}
+                    onClick={() => { volverAlInicio(); setError(''); setBloqueado(false); }}>
+                    Volver
+                  </button>
+                </div>
               </>
             ) : (
               <>
-                <div className="lg-campo">
-                  <label htmlFor="username">Usuario</label>
-                  <div className="lg-entrada">
-                    <FiUser className="lg-entrada-icono" size={18} />
-                    <input
-                      id="username"
-                      type="text"
-                      placeholder="Ingresa tu usuario"
-                      value={username}
-                      onChange={e => setUsername(e.target.value)}
-                      required
-                      disabled={loading}
-                      autoComplete="username"
-                    />
-                  </div>
-                </div>
+            <div className="field-group">
+              <label htmlFor="username">Usuario</label>
+              <div className="field-wrap">
+                <FiUser className="field-icon" size={16} />
+                <input
+                  id="username"
+                  type="text"
+                  placeholder="Ingresa tu usuario"
+                  value={username}
+                  onChange={e => setUsername(e.target.value)}
+                  required
+                  disabled={loading}
+                  autoComplete="username"
+                />
+              </div>
+            </div>
 
-                <div className="lg-campo">
-                  <label htmlFor="password">Contraseña</label>
-                  <div className="lg-entrada">
-                    <FiLock className="lg-entrada-icono" size={18} />
-                    <input
-                      id="password"
-                      type={showPass ? 'text' : 'password'}
-                      placeholder="Ingresa tu contraseña"
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      required
-                      disabled={loading}
-                      autoComplete="current-password"
-                    />
-                    <button
-                      type="button"
-                      className="lg-ver"
-                      onClick={() => setShowPass(v => !v)}
-                      tabIndex={-1}
-                      aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                    >
-                      {showPass ? <FiEyeOff size={18} /> : <FiEye size={18} />}
-                    </button>
-                  </div>
-                  <a href="/forgot-password" className="lg-enlace lg-olvido">¿Olvidaste tu contraseña?</a>
-                </div>
-
-                {errorPill}
-
-                <button type="submit" className="lg-boton" disabled={loading}>
-                  {loading
-                    ? <><span className="lg-girando" /> Verificando…</>
-                    : <>Iniciar sesión <FiArrowRight size={18} /></>
-                  }
+            <div className="field-group">
+              <label htmlFor="password">Contraseña</label>
+              <div className="field-wrap">
+                <FiLock className="field-icon" size={16} />
+                <input
+                  id="password"
+                  type={showPass ? 'text' : 'password'}
+                  placeholder="••••••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="toggle-pass"
+                  onClick={() => setShowPass(v => !v)}
+                  tabIndex={-1}
+                >
+                  {showPass ? <FiEyeOff size={16} /> : <FiEye size={16} />}
                 </button>
+              </div>
+            </div>
+
+            {errorPill}
+
+            <button type="submit" className="login-btn" disabled={loading}>
+              {loading
+                ? <><span className="btn-spinner" /> Verificando…</>
+                : 'Iniciar Sesión'
+              }
+            </button>
+
+            <div className="forgot-row">
+              <a href="/forgot-password" className="forgot-link">¿Olvidaste tu contraseña?</a>
+            </div>
               </>
             )}
           </form>
 
-          <footer className="lg-pie">
-            <span className="lg-seguro"><FiLock size={12} /> Acceso restringido a personal autorizado</span>
-            <span>© 2026 Sistema Control Interno · v1.0.0</span>
+          <footer className="login-footer">
+            © 2026 Sistema Control Interno · Todos los derechos reservados
+            <span className="login-version">v1.0.0</span>
           </footer>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
