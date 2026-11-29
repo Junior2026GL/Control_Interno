@@ -30,6 +30,13 @@ api.interceptors.response.use(
       original._retried = true;
       const refreshToken = localStorage.getItem('refreshToken');
 
+      // La sesión cambió mientras la petición estaba en curso (p. ej. al activar
+      // el 2FA): repetirla con el token nuevo en lugar de renovar.
+      const vigente = localStorage.getItem('token');
+      if (vigente && original.headers.Authorization && original.headers.Authorization !== `Bearer ${vigente}`) {
+        return api(original);
+      }
+
       if (!refreshToken) {
         // Sin refresh token → forzar logout
         localStorage.removeItem('token');
@@ -52,6 +59,10 @@ api.interceptors.response.use(
               return newToken;
             })
             .catch(err => {
+              // Si entretanto se guardó una sesión nueva, usarla.
+              if (localStorage.getItem('refreshToken') !== refreshToken && localStorage.getItem('token')) {
+                return localStorage.getItem('token');
+              }
               // Refresh inválido/expirado → logout
               localStorage.removeItem('token');
               localStorage.removeItem('refreshToken');

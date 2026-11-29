@@ -2,7 +2,7 @@ require('dotenv').config();
 const http   = require('http');
 const { Server } = require('socket.io');
 const app    = require('./app');
-const jwt    = require('jsonwebtoken');
+const { validarTokenAcceso } = require('./services/sesion.service');
 
 const PORT   = process.env.PORT || 4000;
 const server = http.createServer(app);
@@ -18,12 +18,11 @@ const io = new Server(server, {
 // Mapa userId → Set de socketIds (un usuario puede tener varias pestañas)
 const userSockets = new Map();
 
-io.use((socket, next) => {
+io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
   if (!token) return next(new Error('No autorizado'));
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    socket.data.user = decoded;
+    socket.data.user = await validarTokenAcceso(token);
     next();
   } catch {
     next(new Error('Token inválido'));
@@ -68,7 +67,15 @@ function emitToUser(userId, event, data) {
   }
 }
 
+// Helper: desconectar todos los sockets de un usuario (sesiones cerradas)
+function cerrarSockets(userId) {
+  for (const socketId of [...(userSockets.get(userId) || [])]) {
+    io.sockets.sockets.get(socketId)?.disconnect(true);
+  }
+}
+
 // Exportar para usar en controllers
+app.set('cerrarSockets', cerrarSockets);
 app.set('io', io);
 app.set('emitToRoles', emitToRoles);
 app.set('emitToUser', emitToUser);
@@ -77,8 +84,22 @@ server.listen(PORT, () => {
   console.log(`Servidor corriendo en puerto ${PORT}`);
 });
 
-// ── Auto-liberar órdenes reservadas por más de 15 minutos ─────────────────
 const db = require('./db');
+
+// ── Desconectar sockets de sesiones cerradas desde fuera (script de recuperación) ──
+setInterval(() => {
+  if (!userSockets.size) return;
+  db.query('SELECT id, sesion_version FROM usuarios WHERE id IN (?)', [[...userSockets.keys()]], (err, rows) => {
+    if (err) return;
+    const versiones = new Map(rows.map((r) => [r.id, r.sesion_version]));
+    for (const socket of io.sockets.sockets.values()) {
+      const { id, sv } = socket.data.user;
+      if ((sv || 0) !== versiones.get(id)) socket.disconnect(true);
+    }
+  });
+}, 60 * 1000);
+
+// ── Auto-liberar órdenes reservadas por más de 15 minutos ─────────────────
 setInterval(() => {
   db.query(
     `UPDATE orden_checklist

@@ -22,6 +22,12 @@ const ACCION_LABELS = {
   ACTUALIZAR:     { label: 'Actualizar',        color: 'warning' },
   ELIMINAR:       { label: 'Eliminar',          color: 'danger'  },
   ACCESO_DENEGADO:{ label: 'Acceso denegado',   color: 'blocked' },
+  'LOGIN_BLOQUEADO': { label: 'Cuenta bloqueada', color: 'blocked' },
+  '2FA_ACTIVADO': { label: '2FA activado', color: 'success' },
+  '2FA_DESACTIVADO': { label: '2FA desactivado', color: 'warning' },
+  '2FA_RESTABLECIDO': { label: '2FA restablecido', color: 'warning' },
+  '2FA_CODIGO_INCORRECTO': { label: 'Código 2FA incorrecto', color: 'danger' },
+  '2FA_PASSWORD_INCORRECTA': { label: '2FA: contraseña incorrecta', color: 'danger' },
 };
 
 const MODULOS = [
@@ -153,6 +159,12 @@ export default function Auditoria() {
         IP_BLOQUEADA:'IP bloqueada', CREAR:'Crear',
         ACTUALIZAR:'Actualizar', ELIMINAR:'Eliminar',
         ACCESO_DENEGADO:'Acceso denegado',
+        'LOGIN_BLOQUEADO':'Cuenta bloqueada',
+        '2FA_ACTIVADO':'2FA activado',
+        '2FA_DESACTIVADO':'2FA desactivado',
+        '2FA_RESTABLECIDO':'2FA restablecido',
+        '2FA_CODIGO_INCORRECTO':'Código 2FA incorrecto',
+        '2FA_PASSWORD_INCORRECTA':'2FA: contraseña incorrecta',
       };
       const header = ['Fecha', 'Accion', 'Modulo', 'Usuario', 'IP', 'Pais', 'Ciudad', 'Metodo', 'Ruta', 'Detalle', 'Resultado'];
       const csvRows = rows.map(row => [
@@ -331,6 +343,12 @@ export default function Auditoria() {
         IP_BLOQUEADA:'IP bloqueada', CREAR:'Crear',
         ACTUALIZAR:'Actualizar', ELIMINAR:'Eliminar',
         ACCESO_DENEGADO:'Acceso denegado',
+        'LOGIN_BLOQUEADO':'Cuenta bloqueada',
+        '2FA_ACTIVADO':'2FA activado',
+        '2FA_DESACTIVADO':'2FA desactivado',
+        '2FA_RESTABLECIDO':'2FA restablecido',
+        '2FA_CODIGO_INCORRECTO':'Código 2FA incorrecto',
+        '2FA_PASSWORD_INCORRECTA':'2FA: contraseña incorrecta',
       };
 
       autoTable(doc, {

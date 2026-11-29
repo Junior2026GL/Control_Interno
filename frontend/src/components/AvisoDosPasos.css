@@ -1,0 +1,31 @@
+.aviso-2fa {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 20px;
+  padding: 14px 18px;
+  width: 100%;
+  max-width: 720px;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 14px;
+}
+.aviso-2fa svg { flex-shrink: 0; }
+.aviso-2fa p { flex: 1 1 200px; margin: 0; }
+
+.aviso-2fa-btn {
+  padding: 9px 20px;
+  border-radius: 9px;
+  background: #274C8D;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.aviso-2fa-btn:hover { background: #1e3f7a; }
+
+[data-theme="dark"] .aviso-2fa { background: #422006; border-color: #92400e; color: #fde68a; }

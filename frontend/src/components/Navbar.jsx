@@ -1,6 +1,6 @@
 import { useContext, useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FiHome, FiLogOut, FiKey, FiChevronDown } from 'react-icons/fi';
+import { FiHome, FiLogOut, FiKey, FiChevronDown, FiShield } from 'react-icons/fi';
 import { LuUserCheck, LuSun, LuMoon } from 'react-icons/lu';
 import { AuthContext } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -66,6 +66,11 @@ export default function Navbar() {
                   <button className="navbar-dropdown-item" onClick={() => { setDropdownOpen(false); setShowChangePass(true); }}>
                     <FiKey size={14} /> Cambiar Contraseña
                   </button>
+                  {user.rol === 'SUPER_ADMIN' && (
+                    <button className="navbar-dropdown-item" onClick={() => { setDropdownOpen(false); navigate('/seguridad-2fa'); }}>
+                      <FiShield size={14} /> Verificación en dos pasos
+                    </button>
+                  )}
                   <div className="navbar-dropdown-sep" />
                   <button className="navbar-dropdown-item danger" onClick={handleLogout}>
                     <FiLogOut size={14} /> Cerrar Sesión

@@ -1,6 +1,6 @@
-const jwt = require('jsonwebtoken');
+const { validarTokenAcceso } = require('../services/sesion.service');
 
-const verifyToken = (req, res, next) => {
+const verifyToken = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
 
   if (!authHeader) return res.status(401).json({ message: 'Token requerido' });
@@ -11,13 +11,16 @@ const verifyToken = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(parts[1], process.env.JWT_SECRET);
-    req.user = decoded;
-    next();
+    req.user = await validarTokenAcceso(parts[1]);
   } catch (err) {
+    if (err.code !== 'SESION_INVALIDA') {
+      console.error('[auth] Error validando la sesión:', err.code || err.name);
+      return res.status(500).json({ message: 'Error en el servidor' });
+    }
     console.error('[auth] Token verification failed:', err.message);
     return res.status(401).json({ message: 'Token inválido o expirado. Por favor inicie sesión nuevamente.' });
   }
+  next();
 };
 
 module.exports = verifyToken;

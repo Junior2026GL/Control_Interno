@@ -8,6 +8,7 @@ import {
   LuFileCheck2, LuCake, LuMessageCircle, LuChartNoAxesCombined, LuPrinter, LuReceiptText,
 } from 'react-icons/lu';
 import Navbar from '../components/Navbar';
+import AvisoDosPasos from '../components/AvisoDosPasos';
 import SnowEffect from '../components/SnowEffect';
 import ChristmasLights from '../components/ChristmasLights';
 import ChristmasScenery from '../components/ChristmasScenery';
@@ -323,6 +324,8 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
+        <AvisoDosPasos />
 
         <div className="modules-grid">
           {modules.map((mod, i) => {

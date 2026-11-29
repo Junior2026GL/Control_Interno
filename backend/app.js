@@ -92,4 +92,12 @@ app.use('/api/firma',                    require('./routes/firma.routes'));
 app.use('/api/cumpleanos-diputados',     require('./routes/cumpleanos_diputados.routes'));
 app.use('/api/beneficiarios-ayuda',      require('./routes/beneficiarios_ayuda.routes'));
 
+// JSON mal formado: responder sin escribir el cuerpo recibido en los registros.
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Solicitud con formato inválido.' });
+  }
+  next(err);
+});
+
 module.exports = app;

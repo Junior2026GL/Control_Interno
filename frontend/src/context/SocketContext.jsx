@@ -28,7 +28,8 @@ export function SocketProvider({ children }) {
     if (socketRef.current?.connected) return;
 
     const socket = io(BACKEND_URL, {
-      auth: { token },
+      // Función: cada reconexión usa el token vigente.
+      auth: (cb) => cb({ token: localStorage.getItem('token') }),
       transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionDelay: 2000,
@@ -39,7 +40,12 @@ export function SocketProvider({ children }) {
 
     socketRef.current = socket;
 
+    // Al activar el 2FA el servidor cierra las conexiones: reconectar con la sesión nueva.
+    const reconectar = () => socket.disconnect().connect();
+    window.addEventListener('sesion-renovada', reconectar);
+
     return () => {
+      window.removeEventListener('sesion-renovada', reconectar);
       socket.disconnect();
       socketRef.current = null;
       setConnected(false);

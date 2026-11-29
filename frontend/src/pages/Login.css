@@ -338,6 +338,29 @@
 
 .forgot-link:hover { color: #1a3a7c; text-decoration: underline; }
 
+/* Segundo paso (verificación) */
+.field-wrap input.input-codigo {
+  font-family: Consolas, monospace;
+  font-size: 20px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.dos-pasos-enlaces {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.dos-pasos-enlaces button {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
 /* Footer */
 .login-footer {
   text-align: center;
