@@ -2,7 +2,10 @@ import { useState, useContext } from 'react';
 import api from '../api/axios';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { FiUser, FiLock, FiEye, FiEyeOff, FiAlertCircle, FiAlertTriangle, FiShield } from 'react-icons/fi';
+import {
+  LuUserRound, LuLockKeyhole, LuEye, LuEyeOff, LuCircleAlert, LuTriangleAlert,
+  LuShieldCheck, LuArrowRight, LuKeyRound,
+} from 'react-icons/lu';
 import './Login.css';
 
 export default function Login() {
@@ -63,7 +66,7 @@ export default function Login() {
   const codigoCompleto = codigo.replace(/[\s-]/g, '').length === (usarRespaldo ? 10 : 6);
   const errorPill = error && (
     <div className={`error-pill${bloqueado ? ' error-pill--locked' : ''}`}>
-      {bloqueado ? <FiAlertTriangle size={15} /> : <FiAlertCircle size={15} />}
+      {bloqueado ? <LuTriangleAlert size={17} /> : <LuCircleAlert size={17} />}
       <span>{error}</span>
     </div>
   );
@@ -87,7 +90,7 @@ export default function Login() {
 
           <div className="login-header">
             <div className="logo-ring">
-              <FiUser size={28} strokeWidth={1.8} />
+              {reto ? <LuShieldCheck size={32} strokeWidth={1.7} /> : <LuUserRound size={32} strokeWidth={1.7} />}
             </div>
             <span className="system-badge">SCICN</span>
             <h1>{reto ? 'Verificación' : 'Iniciar Sesión'}</h1>
@@ -106,7 +109,7 @@ export default function Login() {
                 <div className="field-group">
                   <label htmlFor="codigo">{usarRespaldo ? 'Código de respaldo' : 'Código de 6 dígitos'}</label>
                   <div className="field-wrap">
-                    <FiShield className="field-icon" size={16} />
+                    <LuShieldCheck className="field-icon" />
                     <input
                       key={usarRespaldo ? 'respaldo' : 'app'}
                       id="codigo"
@@ -131,7 +134,7 @@ export default function Login() {
                 <button type="submit" className="login-btn" disabled={loading || !codigoCompleto}>
                   {loading
                     ? <><span className="btn-spinner" /> Verificando…</>
-                    : 'Verificar'
+                    : <>Verificar <LuArrowRight className="btn-flecha" size={18} /></>
                   }
                 </button>
 
@@ -151,7 +154,7 @@ export default function Login() {
             <div className="field-group">
               <label htmlFor="username">Usuario</label>
               <div className="field-wrap">
-                <FiUser className="field-icon" size={16} />
+                <LuUserRound className="field-icon" />
                 <input
                   id="username"
                   type="text"
@@ -168,7 +171,7 @@ export default function Login() {
             <div className="field-group">
               <label htmlFor="password">Contraseña</label>
               <div className="field-wrap">
-                <FiLock className="field-icon" size={16} />
+                <LuLockKeyhole className="field-icon" />
                 <input
                   id="password"
                   type={showPass ? 'text' : 'password'}
@@ -184,8 +187,9 @@ export default function Login() {
                   className="toggle-pass"
                   onClick={() => setShowPass(v => !v)}
                   tabIndex={-1}
+                  aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
-                  {showPass ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+                  {showPass ? <LuEyeOff size={18} /> : <LuEye size={18} />}
                 </button>
               </div>
             </div>
@@ -195,12 +199,12 @@ export default function Login() {
             <button type="submit" className="login-btn" disabled={loading}>
               {loading
                 ? <><span className="btn-spinner" /> Verificando…</>
-                : 'Iniciar Sesión'
+                : <>Iniciar Sesión <LuArrowRight className="btn-flecha" size={18} /></>
               }
             </button>
 
             <div className="forgot-row">
-              <a href="/forgot-password" className="forgot-link">¿Olvidaste tu contraseña?</a>
+              <a href="/forgot-password" className="forgot-link"><LuKeyRound size={14} /> ¿Olvidaste tu contraseña?</a>
             </div>
               </>
             )}
