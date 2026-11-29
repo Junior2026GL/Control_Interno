@@ -38,7 +38,6 @@ import CumpleanosPage from './pages/CumpleanosPage';
 import DifusionWhatsapp from './pages/DifusionWhatsapp';
 import BeneficiariosAyuda from './pages/BeneficiariosAyuda';
 import ImprimirFirma from './pages/ImprimirFirma';
-import DosPasos from './pages/DosPasos';
 import PrivateRoute from './components/PrivateRoute';
 import RoleRoute from './components/RoleRoute';
 import ModuleRoute from './components/ModuleRoute';
@@ -61,7 +60,6 @@ export default function App() {
             <Route path="/chat" element={<ModuleRoute modulo="asistente-ia"><Chat /></ModuleRoute>} />
             <Route path="/ip-whitelist" element={<RoleRoute roles={['SUPER_ADMIN']}><IpWhitelist /></RoleRoute>} />
             <Route path="/auditoria" element={<RoleRoute roles={['SUPER_ADMIN']}><Auditoria /></RoleRoute>} />
-            <Route path="/seguridad-2fa" element={<RoleRoute roles={['SUPER_ADMIN']}><DosPasos /></RoleRoute>} />
             <Route path="/diputados" element={<ModuleRoute modulo="diputados"><Diputados /></ModuleRoute>} />
             <Route path="/presupuesto-social" element={<ModuleRoute modulo="presupuesto-social"><PresupuestoDiputados /></ModuleRoute>} />
             <Route path="/reportes-presupuesto" element={<ModuleRoute modulo="reportes-presupuesto"><ReportesPresupuesto /></ModuleRoute>} />

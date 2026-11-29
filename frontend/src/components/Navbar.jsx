@@ -5,6 +5,7 @@ import { LuUserCheck, LuSun, LuMoon } from 'react-icons/lu';
 import { AuthContext } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import ChangePasswordModal from './ChangePasswordModal';
+import DosPasosModal from './DosPasosModal';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -15,6 +16,7 @@ export default function Navbar() {
   const isDashboard = location.pathname === '/dashboard';
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [showChangePass, setShowChangePass] = useState(false);
+  const [showDosPasos, setShowDosPasos] = useState(false);
   const dropdownRef = useRef(null);
 
   // Cerrar dropdown al hacer clic fuera
@@ -67,7 +69,7 @@ export default function Navbar() {
                     <FiKey size={14} /> Cambiar Contraseña
                   </button>
                   {user.rol === 'SUPER_ADMIN' && (
-                    <button className="navbar-dropdown-item" onClick={() => { setDropdownOpen(false); navigate('/seguridad-2fa'); }}>
+                    <button className="navbar-dropdown-item" onClick={() => { setDropdownOpen(false); setShowDosPasos(true); }}>
                       <FiShield size={14} /> Verificación en dos pasos
                     </button>
                   )}
@@ -92,6 +94,7 @@ export default function Navbar() {
       </div>
 
       {showChangePass && <ChangePasswordModal onClose={() => setShowChangePass(false)} />}
+      {showDosPasos && <DosPasosModal onClose={() => setShowDosPasos(false)} />}
     </nav>
   );
 }

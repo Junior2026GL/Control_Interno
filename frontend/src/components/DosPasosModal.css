@@ -1,0 +1,251 @@
+/* Complementa ChangePasswordModal.css (.cp-*) para la verificación en dos pasos. */
+
+.modal-overlay.d2-fondo {
+  z-index: 3000;
+  padding: 16px;
+}
+
+.cp-modal.d2-modal {
+  display: flex;
+  flex-direction: column;
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  text-align: left;
+}
+.d2-modal .cp-header { flex-shrink: 0; }
+.d2-modal .cp-header h2 { color: #fff; }
+.d2-modal .cp-body { overflow-y: auto; margin: 0; }
+.d2-modal .cp-footer > button { justify-content: center; }
+.d2-modal button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.d2-modal .cp-input-wrap input { min-width: 0; }
+
+.d2-texto { margin: 0; font-size: 13px; line-height: 1.55; color: #475569; }
+.d2-centrado { text-align: center; }
+
+.d2-mensaje { display: flex; align-items: flex-start; gap: 8px; }
+.d2-mensaje svg { flex-shrink: 0; margin-top: 1px; }
+.d2-ok {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* ── Estado ── */
+.d2-estado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid;
+  border-radius: 12px;
+}
+.d2-estado strong { display: block; font-size: 14px; }
+.d2-estado span   { display: block; font-size: 12px; opacity: 0.85; }
+.d2-estado-icono {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.d2-estado--on  { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.d2-estado--on  .d2-estado-icono { background: #059669; }
+.d2-estado--off { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.d2-estado--off .d2-estado-icono { background: #d97706; }
+
+/* ── Códigos disponibles ── */
+.d2-respaldo { display: flex; flex-direction: column; gap: 8px; }
+.d2-respaldo > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #475569;
+}
+.d2-respaldo > div:first-child span { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.d2-respaldo strong { color: #0f172a; }
+.d2-barra { display: flex; gap: 4px; }
+.d2-barra i { flex: 1; height: 5px; border-radius: 4px; background: #e5e7eb; }
+.d2-barra i.lleno { background: #10b981; }
+.d2-barra--baja i.lleno { background: #f97316; }
+.d2-respaldo small { font-size: 11.5px; color: #c2410c; }
+
+.d2-seccion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 -4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.d2-seccion::before,
+.d2-seccion::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+
+.cp-modal.d2-modal .btn-primary.d2-peligro { background: #be123c; border-color: #be123c; box-shadow: none; }
+.cp-modal.d2-modal .btn-primary.d2-peligro:not(:disabled):hover { background: #9f1239; }
+
+/* ── Pasos de la activación ── */
+.d2-pasos {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 14px;
+  list-style: none;
+  border-bottom: 1px solid #eef2f7;
+}
+.d2-pasos li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+.d2-pasos li span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef2f7;
+  font-size: 11px;
+}
+.d2-pasos li.actual { color: #1d4491; }
+.d2-pasos li.actual span { background: #1d4491; color: #fff; }
+.d2-pasos li.hecho { color: #047857; }
+.d2-pasos li.hecho span { background: #d1fae5; color: #047857; }
+
+.d2-apps { display: flex; flex-direction: column; gap: 8px; margin: -4px 0 0; padding: 0; list-style: none; }
+.d2-apps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f9fafb;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.d2-apps svg { color: #274C8D; }
+
+/* ── QR y clave manual ── */
+.d2-qr {
+  align-self: center;
+  width: 190px;
+  height: 190px;
+  flex-shrink: 0;
+  margin-top: -6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.d2-clave {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  font-size: 11.5px;
+  color: #64748b;
+}
+.d2-clave > div { display: flex; align-items: center; gap: 10px; }
+.d2-clave code {
+  flex: 1;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #0f172a;
+}
+.d2-clave button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #dde3ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #274C8D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.d2-clave a { display: flex; align-items: center; gap: 6px; color: #274C8D; font-weight: 600; }
+
+.d2-modal .cp-input-wrap input.d2-codigo {
+  font-family: Consolas, monospace;
+  font-size: 24px;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+
+/* ── Códigos de respaldo ── */
+.d2-codigos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.d2-codigos li {
+  padding: 8px 4px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  text-align: center;
+}
+.d2-codigos code {
+  font-family: Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  user-select: all;
+}
+
+.d2-dos-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.d2-dos-botones button { justify-content: center; }
+
+.d2-casilla {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid #dde3ef;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+}
+.d2-casilla input { width: 18px; height: 18px; accent-color: #1d4491; }
+
+.d2-modal .cp-footer > .d2-ancho { width: 100%; }
+
+@media (max-width: 480px) {
+  /* En el teléfono el campo usa 16px para que no haga zoom al escribir. */
+  .d2-modal .cp-input-wrap input { font-size: 16px; }
+  .d2-pasos li { font-size: 11px; }
+}
+
+@media (max-width: 360px) {
+  .d2-codigos { grid-template-columns: 1fr; }
+}

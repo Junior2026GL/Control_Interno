@@ -24,7 +24,10 @@
   background: #274C8D;
   color: #fff;
   font-weight: 700;
-  text-decoration: none;
+  font-family: inherit;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
 }
 .aviso-2fa-btn:hover { background: #1e3f7a; }
 
