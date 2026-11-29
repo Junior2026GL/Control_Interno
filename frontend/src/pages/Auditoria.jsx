@@ -227,14 +227,6 @@ export default function Auditoria() {
     if (!code) return null;
     try { return cn.of(code); } catch { return code; }
   }
-  // Emoji de bandera a partir del código ISO-2
-  function countryFlag(code) {
-    if (!code || code.length !== 2) return '';
-    return String.fromCodePoint(
-      0x1F1E6 + code.toUpperCase().charCodeAt(0) - 65,
-      0x1F1E6 + code.toUpperCase().charCodeAt(1) - 65
-    );
-  }
 
   // ── PDF Export ─────────────────────────────────────────
   const handleExportPDF = async () => {
@@ -609,8 +601,7 @@ export default function Auditoria() {
                       <td className="aud-td-ubicacion">
                         {(row.pais || row.ciudad) ? (
                           <span title={[row.ciudad, countryName(row.pais)].filter(Boolean).join(', ')}>
-                            {countryFlag(row.pais)}{' '}
-                            {row.ciudad ? <span className="aud-ciudad">{row.ciudad}</span> : null}
+                            <span className="aud-ciudad">{row.ciudad || countryName(row.pais)}</span>
                             {row.pais ? <span className="aud-pais-code">{row.pais}</span> : null}
                           </span>
                         ) : '—'}
@@ -678,8 +669,8 @@ export default function Auditoria() {
                   ['Módulo', detailRow.modulo],
                   ['Usuario', detailRow.usuario_nombre || 'Sin sesión'],
                   ['IP', detailRow.ip],
-                  ['País', [countryFlag(detailRow.pais), countryName(detailRow.pais)].filter(Boolean).join(' ')],
-                  ['Ciudad', detailRow.ciudad],
+                  ['País', countryName(detailRow.pais)],
+                  ['Ciudad', detailRow.ciudad || (detailRow.pais ? 'No disponible' : null)],
                   ['Método HTTP', detailRow.metodo],
                   ['Ruta', detailRow.ruta],
                   ['Resultado', detailRow.resultado],
