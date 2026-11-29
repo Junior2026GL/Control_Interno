@@ -121,8 +121,11 @@
     radial-gradient(420px 320px at 0% 100%, rgba(212, 168, 74, 0.20), transparent 70%),
     radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.5px) 0 0 / 22px 22px,
     linear-gradient(165deg, #0f2c6b, #06143c);
-  border-left: 3px solid #d4a84a;
-  padding: 32px 24px;
+  /* Línea dorada con el mismo grosor que el aro del escudo: el aro mide 13 px
+     en portada.jpeg (1920x1080), que se escala con "cover". */
+  border-left: max(1.204vh, calc((100vw - 420px) * 0.00677)) solid #d4a84a;
+  border-image: linear-gradient(180deg, #fde09c 0%, #f2c36f 24%, #b8862b 56%, #f6d47c 82%, #a87a24 100%) 1;
+  padding: 32px 18px;
   font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
 }
 
@@ -482,7 +485,7 @@
   .login-left-texto { display: none; }
   .login-logo { width: 90px; height: 90px; }
   .login-left-title { font-size: 24px; }
-  .login-right { flex: 1; width: 100%; padding: 24px 16px; border-left: none; border-top: 3px solid #d4a84a; }
+  .login-right { flex: 1; width: 100%; padding: 24px 16px; border-image: none; border-left: none; border-top: 3px solid #d4a84a; }
   .login-header { padding: 28px 28px 18px; }
   .login-form { padding: 4px 28px 24px; }
   .field-wrap input { font-size: 16px; } /* evita el zoom automático en iPhone */
