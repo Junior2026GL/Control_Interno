@@ -3,9 +3,11 @@ import api from '../api/axios';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import {
-  LuUserRound, LuLockKeyhole, LuEye, LuEyeOff, LuCircleAlert, LuTriangleAlert,
-  LuShieldCheck, LuArrowRight, LuKeyRound,
+  LuUserRound, LuCircleAlert, LuTriangleAlert, LuShieldCheck, LuArrowRight, LuKeyRound,
 } from 'react-icons/lu';
+import {
+  PiUserDuotone, PiLockKeyDuotone, PiShieldCheckDuotone, PiEyeDuotone, PiEyeSlashDuotone,
+} from 'react-icons/pi';
 import './Login.css';
 
 export default function Login() {
@@ -109,7 +111,7 @@ export default function Login() {
                 <div className="field-group">
                   <label htmlFor="codigo">{usarRespaldo ? 'Código de respaldo' : 'Código de 6 dígitos'}</label>
                   <div className="field-wrap">
-                    <LuShieldCheck className="field-icon" />
+                    <PiShieldCheckDuotone className="field-icon" />
                     <input
                       key={usarRespaldo ? 'respaldo' : 'app'}
                       id="codigo"
@@ -154,7 +156,7 @@ export default function Login() {
             <div className="field-group">
               <label htmlFor="username">Usuario</label>
               <div className="field-wrap">
-                <LuUserRound className="field-icon" />
+                <PiUserDuotone className="field-icon" />
                 <input
                   id="username"
                   type="text"
@@ -171,7 +173,7 @@ export default function Login() {
             <div className="field-group">
               <label htmlFor="password">Contraseña</label>
               <div className="field-wrap">
-                <LuLockKeyhole className="field-icon" />
+                <PiLockKeyDuotone className="field-icon" />
                 <input
                   id="password"
                   type={showPass ? 'text' : 'password'}
@@ -189,7 +191,7 @@ export default function Login() {
                   tabIndex={-1}
                   aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
-                  {showPass ? <LuEyeOff size={17} /> : <LuEye size={17} />}
+                  {showPass ? <PiEyeSlashDuotone size={21} /> : <PiEyeDuotone size={21} />}
                 </button>
               </div>
             </div>

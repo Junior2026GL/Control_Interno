@@ -255,18 +255,32 @@
 .field-icon {
   position: absolute;
   left: 13px;
-  width: 17px;
-  height: 17px;
-  color: #8292ad;
+  width: 22px;
+  height: 22px;
+  color: #5b74a3;
   pointer-events: none;
-  transition: color 0.2s;
+  transition: color 0.2s, transform 0.2s;
   flex-shrink: 0;
 }
+
+/* Línea que separa el icono del texto */
+.field-wrap::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 45px;
+  width: 1px;
+  height: 22px;
+  background: #d5deed;
+  pointer-events: none;
+  transition: background 0.2s;
+}
+.field-wrap:focus-within::before { background: #9db3da; }
 
 .field-wrap input {
   width: 100%;
   height: 44px;
-  padding: 0 44px 0 40px;
+  padding: 0 44px 0 56px;
   border: 1px solid #dbe3ef;
   border-radius: 10px;
   font-size: 14px;
@@ -292,7 +306,7 @@
   box-shadow: 0 0 0 3px rgba(39, 76, 141, 0.12);
 }
 
-.field-wrap:focus-within .field-icon { color: #274C8D; }
+.field-wrap:focus-within .field-icon { color: #274C8D; transform: scale(1.08); }
 
 .toggle-pass {
   position: absolute;
@@ -302,7 +316,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: #8292ad;
+  color: #5b74a3;
   display: flex;
   align-items: center;
   justify-content: center;
