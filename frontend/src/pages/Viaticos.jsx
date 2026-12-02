@@ -184,18 +184,34 @@ export default function Viaticos() {
     try {
       const res = await api.get(`/viaticos/diputado/${encodeURIComponent(dni)}`, { headers: authHeaders() });
       const d = res.data;
-      const cargoLabel = `DIPUTADO ${d.tipo}`;
+      const esDiputado = d.fuente !== 'censo';
+      const cargoLabel = esDiputado ? `DIPUTADO ${d.tipo}` : '';
       setForm(f => ({
         ...f,
-        diputado_id:    d.id,
+        diputado_id:    esDiputado ? d.id : '',
         diputado_nombre: d.nombre.toUpperCase(),
         cargo:          cargoLabel,
         detalle:        f.detalle.map((r, i) => (i !== 0 ? r
           : { ...r, nombre: d.nombre.toUpperCase(), cargo: cargoLabel, detalle: r.detalle || 'ALIMENTACIÓN Y HOSPEDAJE' })),
       }));
+      if (!esDiputado) setDniError('No es diputado: se tomó el nombre del censo nacional. Escriba el cargo.');
     } catch (err) {
-      setDniError(err.response?.data?.message || 'Diputado no encontrado.');
+      if (err.response?.status === 404)
+        setDniError('No está en diputados ni en el censo. Escriba el nombre y el cargo manualmente.');
+      else setDniError(err.response?.data?.message || 'Error al buscar.');
+      // Se deja de usar un diputado anterior para poder escribir a mano
+      setForm(f => (f.diputado_id ? { ...f, diputado_id: '', diputado_nombre: '', cargo: '' } : f));
     } finally { setDniLoading(false); }
+  };
+
+  // Nombre y cargo escritos a mano (solo cuando la persona no es un diputado de la base)
+  const setPersona = (campo, valor) => {
+    const v = valor.toUpperCase();
+    setForm(f => ({
+      ...f,
+      [campo === 'nombre' ? 'diputado_nombre' : 'cargo']: v,
+      detalle: f.detalle.map((r, i) => (i !== 0 ? r : { ...r, [campo]: v })),
+    }));
   };
 
   // ── Una columna por día cuando cambian las fechas ──
@@ -252,7 +268,8 @@ export default function Viaticos() {
     setFormErr('');
     if (!form.motivo_viaje.trim()) return setFormErr('El motivo de viaje es requerido.');
     if (!form.lugar.trim())        return setFormErr('El lugar es requerido.');
-    if (!form.diputado_id)         return setFormErr('Busca al diputado por DNI primero.');
+    if (!form.diputado_id && !form.diputado_nombre.trim()) return setFormErr('Busque a la persona por DNI o escriba su nombre.');
+    if (!form.cargo.trim())        return setFormErr('El cargo es requerido.');
     if (!form.fecha_inicio || !form.fecha_fin) return setFormErr('Las fechas de viaje son requeridas.');
     const errFechas = errorRango(form.fecha_inicio, form.fecha_fin);
     if (errFechas)                 return setFormErr(errFechas);
@@ -262,7 +279,9 @@ export default function Viaticos() {
     const payload = {
       motivo_viaje: form.motivo_viaje,
       lugar:        form.lugar,
-      diputado_id:  form.diputado_id,
+      diputado_id:  form.diputado_id || null,
+      persona_nombre:    form.diputado_id ? '' : form.diputado_nombre.trim(),
+      persona_identidad: form.diputado_id ? '' : form.dni.trim(),
       fecha_inicio: form.fecha_inicio,
       fecha_fin:    form.fecha_fin,
       hora_salida:  form.hora_salida,
@@ -367,7 +386,7 @@ export default function Viaticos() {
         motivo_viaje:   v.motivo_viaje || '',
         lugar:          v.lugar || '',
         dni:            v.identidad || '',
-        diputado_id:    v.diputado_id,
+        diputado_id:    v.diputado_id || '',
         diputado_nombre: v.diputado_nombre || '',
         cargo:          v.cargo || '',
         periodo_dias:   v.periodo_dias != null ? String(v.periodo_dias) : '',
@@ -660,14 +679,18 @@ export default function Viaticos() {
                       <label className="vs-label">Nombre completo</label>
                       <div className="vs-icon-field">
                         <FiUser size={14} className="vs-icon" />
-                        <input readOnly className="vs-input vs-has-icon vt-ro" value={form.diputado_nombre} placeholder="Se llena al buscar el DNI" />
+                        <input readOnly={!!form.diputado_id} className={`vs-input vs-has-icon${form.diputado_id ? ' vt-ro' : ''}`}
+                          value={form.diputado_nombre} placeholder="Se llena al buscar el DNI o escríbalo"
+                          onChange={e => setPersona('nombre', e.target.value)} />
                       </div>
                     </div>
                     <div className="vs-field">
                       <label className="vs-label">Cargo</label>
                       <div className="vs-icon-field">
                         <FiBriefcase size={14} className="vs-icon" />
-                        <input readOnly className="vs-input vs-has-icon vt-ro" value={form.cargo} placeholder="Diputado propietario / suplente" />
+                        <input readOnly={!!form.diputado_id} className={`vs-input vs-has-icon${form.diputado_id ? ' vt-ro' : ''}`}
+                          value={form.cargo} placeholder="Diputado propietario / suplente o escríbalo"
+                          onChange={e => setPersona('cargo', e.target.value)} />
                       </div>
                     </div>
                   </div>

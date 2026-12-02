@@ -23,6 +23,7 @@ function revisarColumnas(body, res, seguir) {
   if (Array.isArray(body.detalle) && traeDiasPorRenglon(body.detalle)) pruebas.push(['dias', 'viaticos_detalle']);
   if (normHora(body.hora_salida))  pruebas.push(['hora_salida', 'viaticos']);
   if (normHora(body.hora_regreso)) pruebas.push(['hora_regreso', 'viaticos']);
+  if (personaDeBody(body).diputado_id === null) pruebas.push(['persona_nombre', 'viaticos']);
   const probar = (i) => {
     if (i >= pruebas.length) return seguir();
     const [columna, tabla] = pruebas[i];
@@ -162,19 +163,51 @@ exports.getByDNI = (req, res) => {
     [identidad],
     (err, rows) => {
       if (err) return res.status(500).json({ message: 'Error al buscar diputado.' });
-      if (!rows.length) return res.status(404).json({ message: 'Diputado no encontrado.' });
-      res.json(rows[0]);
+      if (rows.length) return res.json({ ...rows[0], fuente: 'diputados' });
+
+      // No es diputado: se busca en el censo nacional (solo nombre)
+      const digitos = identidad.replace(/\D/g, '');
+      if (!/^\d{13}$/.test(digitos)) return res.status(404).json({ message: 'No encontrado.' });
+      db.query(
+        `SELECT NUMERO_IDENTIDAD, PRIMER_NOMBRE, SEGUNDO_NOMBRE, PRIMER_APELLIDO, SEGUNDO_APELLIDO
+         FROM censo_nacional WHERE NUMERO_IDENTIDAD = ? LIMIT 1`,
+        [digitos],
+        (e2, censo) => {
+          if (e2) return res.status(500).json({ message: 'Error al buscar en el censo.' });
+          if (!censo.length) return res.status(404).json({ message: 'No encontrado.' });
+          const c = censo[0];
+          const nombre = [c.PRIMER_NOMBRE, c.SEGUNDO_NOMBRE, c.PRIMER_APELLIDO, c.SEGUNDO_APELLIDO]
+            .filter(Boolean).join(' ').toUpperCase();
+          res.json({ id: null, nombre, tipo: '', cargo_display: '', identidad: digitos, fuente: 'censo' });
+        }
+      );
     }
   );
 };
 
+// Quien viaja puede no ser diputado (censo o escrito a mano): nombre e identidad van en el viático
+function personaDeBody(body) {
+  const id = parseInt(body.diputado_id, 10);
+  return {
+    diputado_id: isNaN(id) ? null : id,
+    nombre: sanitize(body.persona_nombre).slice(0, 200),
+    identidad: sanitize(body.persona_identidad).slice(0, 30),
+  };
+}
+function guardarPersona(id, p, cb) {
+  const manual = p.diputado_id === null;
+  db.query('UPDATE viaticos SET persona_nombre = ?, persona_identidad = ? WHERE id = ?',
+    [manual ? p.nombre : null, manual ? (p.identidad || null) : null, id],
+    (e) => cb(e && !(e.code === 'ER_BAD_FIELD_ERROR' && !manual) ? e : null));
+}
+
 // GET /api/viaticos — listar todos
 exports.getAll = (req, res) => {
   db.query(
-    `SELECT v.*, d.nombre AS diputado_nombre, d.tipo AS diputado_tipo,
+    `SELECT v.*, COALESCE(d.nombre, v.persona_nombre) AS diputado_nombre, d.tipo AS diputado_tipo,
             u.nombre AS elaborado_por_nombre
      FROM viaticos v
-     JOIN diputados d ON v.diputado_id = d.id
+     LEFT JOIN diputados d ON v.diputado_id = d.id
      JOIN usuarios  u ON v.creado_por  = u.id
      ORDER BY v.creado_en DESC LIMIT 200`,
     (err, rows) => {
@@ -190,11 +223,11 @@ exports.getOne = (req, res) => {
   if (isNaN(id)) return res.status(400).json({ message: 'ID inválido.' });
 
   db.query(
-    `SELECT v.*, d.nombre AS diputado_nombre, d.tipo AS diputado_tipo,
-            d.identidad, d.departamento, d.partido, d.telefono,
+    `SELECT v.*, COALESCE(d.nombre, v.persona_nombre) AS diputado_nombre, d.tipo AS diputado_tipo,
+            COALESCE(d.identidad, v.persona_identidad) AS identidad, d.departamento, d.partido, d.telefono,
             u.nombre AS elaborado_por_nombre
      FROM viaticos v
-     JOIN diputados d ON v.diputado_id = d.id
+     LEFT JOIN diputados d ON v.diputado_id = d.id
      JOIN usuarios  u ON v.creado_por  = u.id
      WHERE v.id = ?`,
     [id],
@@ -224,7 +257,8 @@ exports.getOne = (req, res) => {
 exports.create = (req, res) => {
   const motivo_viaje  = sanitize(req.body.motivo_viaje);
   const lugar         = sanitize(req.body.lugar);
-  const diputado_id   = parseInt(req.body.diputado_id, 10);
+  const persona       = personaDeBody(req.body);
+  const diputado_id   = persona.diputado_id;
   const fecha_inicio  = sanitize(req.body.fecha_inicio);
   const fecha_fin     = sanitize(req.body.fecha_fin);
   const cargo         = sanitize(req.body.cargo);
@@ -237,7 +271,7 @@ exports.create = (req, res) => {
 
   const periodo_dias = parseFloat(req.body.periodo_dias);
 
-  if (!motivo_viaje || !lugar || isNaN(diputado_id) || !fecha_inicio || !fecha_fin || !cargo)
+  if (!motivo_viaje || !lugar || (diputado_id === null && !persona.nombre) || !fecha_inicio || !fecha_fin || !cargo)
     return res.status(400).json({ message: 'Faltan campos requeridos.' });
   if (isNaN(periodo_dias) || periodo_dias <= 0)
     return res.status(400).json({ message: 'El período de tiempo es requerido.' });
@@ -252,7 +286,10 @@ exports.create = (req, res) => {
       const horasPromise = new Promise((resolve, reject) =>
         guardarHoras(vId, req.body, (e) => e ? reject(e) : resolve())
       );
-      Promise.all([insertarDetalle(vId, detalle), ...diasPromises, resumenPromise, horasPromise])
+      const personaPromise = new Promise((resolve, reject) =>
+        guardarPersona(vId, persona, (e) => e ? reject(e) : resolve())
+      );
+      Promise.all([insertarDetalle(vId, detalle), ...diasPromises, resumenPromise, horasPromise, personaPromise])
         .then(() => {
           logEvent({ usuario_id: req.user.id, usuario_nombre: req.user.nombre || null, accion: 'CREAR', modulo: 'viaticos', detalle: `Creó viático — ${motivo_viaje}, ${lugar}`, ip: getClientIP(req), metodo: req.method, ruta: req.originalUrl, resultado: 'EXITO' });
           res.status(201).json({ message: 'Viático creado.', id: vId });
@@ -304,7 +341,8 @@ exports.update = (req, res) => {
 
   const motivo_viaje = sanitize(req.body.motivo_viaje);
   const lugar        = sanitize(req.body.lugar);
-  const diputado_id  = parseInt(req.body.diputado_id, 10);
+  const persona      = personaDeBody(req.body);
+  const diputado_id  = persona.diputado_id;
   const fecha_inicio = sanitize(req.body.fecha_inicio);
   const fecha_fin    = sanitize(req.body.fecha_fin);
   const cargo        = sanitize(req.body.cargo);
@@ -317,7 +355,7 @@ exports.update = (req, res) => {
 
   const periodo_dias = parseFloat(req.body.periodo_dias);
 
-  if (!motivo_viaje || !lugar || isNaN(diputado_id) || !fecha_inicio || !fecha_fin || !cargo)
+  if (!motivo_viaje || !lugar || (diputado_id === null && !persona.nombre) || !fecha_inicio || !fecha_fin || !cargo)
     return res.status(400).json({ message: 'Faltan campos requeridos.' });
   if (isNaN(periodo_dias) || periodo_dias <= 0)
     return res.status(400).json({ message: 'El período de tiempo es requerido.' });
@@ -374,7 +412,11 @@ exports.update = (req, res) => {
             guardarHoras(id, req.body, (e) => e ? reject(e) : resolve())
           );
 
-          Promise.all([insertarDetalle(id, detalle), ...diasP, resumenP, horasP])
+          const personaP = new Promise((resolve, reject) =>
+            guardarPersona(id, persona, (e) => e ? reject(e) : resolve())
+          );
+
+          Promise.all([insertarDetalle(id, detalle), ...diasP, resumenP, horasP, personaP])
             .then(() => {
               logEvent({ usuario_id: req.user.id, usuario_nombre: req.user.nombre || null, accion: 'ACTUALIZAR', modulo: 'viaticos', detalle: `Actualizó viático ID #${id} — ${motivo_viaje}`, ip: getClientIP(req), metodo: req.method, ruta: req.originalUrl, resultado: 'EXITO' });
               res.json({ message: 'Viático actualizado.' });
