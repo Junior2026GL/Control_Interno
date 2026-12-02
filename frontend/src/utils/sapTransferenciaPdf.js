@@ -185,7 +185,7 @@ export async function generarSapPdf(sap, generadoPor, imprimir = false) {
   fuente('bold', 14, AZUL); doc.text(montoTxt(sap.monto_cotizacion), colX + 3.5, baseTexto(filaB + 2 + 5.5, 14));
   etiqueta('FECHA DE APROBACIÓN', colX, filaB + 19);
   caja(colX, filaB + 21, colW, 15, { relleno: BLANCO, borde: NEGRO, grosor: 0.4, radio: 1 });
-  fuente('normal', 9, [170, 180, 200]); doc.text('dd  /  mm  /  aaaa', colX + colW / 2, baseTexto(filaB + 21 + 7.5, 9), { align: 'center' });
+  fuente('normal', 9, [170, 180, 200]); doc.text('dd  /  mm  /  aaaa', colX + colW / 2, baseTexto(filaB + 21 + 12, 9), { align: 'center' });
   etiqueta('CÓDIGO DE CUENTA', derX, filaB);
   caja(derX, filaB + 2, derW, 34, { relleno: BLANCO, borde: NEGRO, grosor: 0.4, radio: 1 });
   y = CARD_Y + CARD_H;
