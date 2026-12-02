@@ -412,8 +412,6 @@ export default function CheckList() {
     const infoX   = L + LOGO_W + CENT_W;
     const infoMid = infoX + INFO_W / 2;
     const now      = new Date();
-    const fGen = now.toLocaleDateString('es-HN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    const hGen = now.toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit', hour12: true });
     const anio    = now.getFullYear();
     const genPor  = sa((user?.nombre || 'Sistema').toUpperCase());
 
@@ -651,7 +649,6 @@ export default function CheckList() {
       doc.setTextColor(...BLANCO);
       doc.text('Congreso Nacional - Dirección Administrativa', L - 1, FY + 5.8);
       doc.text('Página ' + p + ' de ' + pageCount, L + CW / 2, FY + 5.8, { align: 'center' });
-      doc.text('Generado: ' + fGen + ' ' + hGen, L + CW + 1, FY + 5.8, { align: 'right' });
     }
 
     if (print) {
