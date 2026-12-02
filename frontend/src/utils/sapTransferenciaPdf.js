@@ -72,9 +72,6 @@ export async function generarSapPdf(sap, generadoPor, imprimir = false) {
 
   const logo = await cargarLogo('/logo-congreso.png.png');
   const numero = `${String(sap.numero || 0).padStart(4, '0')}-${sap.anio}`;
-  const ahora = new Date();
-  const fGen = ahora.toLocaleDateString('es-HN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const hGen = ahora.toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit', hour12: true });
 
   // ── Borde exterior ──
   doc.setDrawColor(...AZUL); doc.setLineWidth(1.2);
@@ -225,7 +222,6 @@ export async function generarSapPdf(sap, generadoPor, imprimir = false) {
     fuente('normal', 9.5, BLANCO);
     doc.text('Congreso Nacional - Pagaduría Especial', L - 1, FY + 5.8);
     doc.text(`Página ${p} de ${total}`, L + CW / 2, FY + 5.8, { align: 'center' });
-    doc.text(`Generado: ${fGen} ${hGen}`, L + CW + 1, FY + 5.8, { align: 'right' });
   }
 
   if (imprimir) {
