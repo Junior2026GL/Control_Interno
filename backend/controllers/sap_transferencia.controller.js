@@ -30,14 +30,29 @@ const SELECT_BASE = `SELECT s.*, u.nombre AS creado_por_nombre
 
 const conTexto = r => ({ ...r, numero_texto: numero4(r.numero) });
 
+// Usuarios con la casilla "sap-solo-propios" (se marca en Usuarios) solo trabajan con sus SAP.
+// El callback recibe true si el usuario puede ver los SAP de todos.
+function puedeVerTodo(req, res, callback) {
+  db.query(
+    `SELECT 1 FROM usuario_modulos um JOIN modulos m ON m.id = um.modulo_id
+     WHERE um.usuario_id = ? AND m.clave = 'sap-solo-propios' LIMIT 1`,
+    [req.user.id],
+    (err, rows) => {
+      if (err) { console.error('[sap_transferencia] puedeVerTodo:', err); return error500(res); }
+      callback(!rows.length && ROLES_ADMIN.includes(req.user.rol));
+    }
+  );
+}
+
 // ── GET /api/sap-transferencia ─────────────────────────────
-// SUPER_ADMIN / ADMIN / ASISTENTE ven todo; el resto solo lo que creó.
+// SUPER_ADMIN / ADMIN / ASISTENTE ven todo, salvo los marcados "solo los propios".
 exports.getAll = (req, res) => {
-  const todo = ROLES_ADMIN.includes(req.user.rol);
-  const sql = `${SELECT_BASE} ${todo ? '' : 'WHERE s.creado_por = ?'} ORDER BY s.anio DESC, s.numero DESC LIMIT 3000`;
-  db.query(sql, todo ? [] : [req.user.id], (err, rows) => {
-    if (err) { console.error('[sap_transferencia] getAll:', err); return error500(res); }
-    res.json(rows.map(conTexto));
+  puedeVerTodo(req, res, todo => {
+    const sql = `${SELECT_BASE} ${todo ? '' : 'WHERE s.creado_por = ?'} ORDER BY s.anio DESC, s.numero DESC LIMIT 3000`;
+    db.query(sql, todo ? [] : [req.user.id], (err, rows) => {
+      if (err) { console.error('[sap_transferencia] getAll:', err); return error500(res); }
+      res.json(rows.map(conTexto));
+    });
   });
 };
 
@@ -45,11 +60,12 @@ exports.getAll = (req, res) => {
 exports.getOne = (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id) || id <= 0) return res.status(400).json({ message: 'ID inválido.' });
-  const todo = ROLES_ADMIN.includes(req.user.rol);
-  db.query(`${SELECT_BASE} WHERE s.id = ?${todo ? '' : ' AND s.creado_por = ?'}`, todo ? [id] : [id, req.user.id], (err, rows) => {
-    if (err) { console.error('[sap_transferencia] getOne:', err); return error500(res); }
-    if (!rows.length) return res.status(404).json({ message: 'SAP no encontrado.' });
-    res.json(conTexto(rows[0]));
+  puedeVerTodo(req, res, todo => {
+    db.query(`${SELECT_BASE} WHERE s.id = ?${todo ? '' : ' AND s.creado_por = ?'}`, todo ? [id] : [id, req.user.id], (err, rows) => {
+      if (err) { console.error('[sap_transferencia] getOne:', err); return error500(res); }
+      if (!rows.length) return res.status(404).json({ message: 'SAP no encontrado.' });
+      res.json(conTexto(rows[0]));
+    });
   });
 };
 
@@ -127,24 +143,25 @@ exports.update = (req, res) => {
   const c = leerCampos(req.body);
   if (c.error) return res.status(400).json({ message: c.error });
 
-  const todo = ROLES_ADMIN.includes(req.user.rol);
-  db.query(`SELECT id, anio, numero, estado FROM sap_transferencia WHERE id = ?${todo ? '' : ' AND creado_por = ?'}`, todo ? [id] : [id, req.user.id], (err, rows) => {
-    if (err) { console.error('[sap_transferencia] update SELECT:', err); return error500(res); }
-    if (!rows.length) return res.status(404).json({ message: 'SAP no encontrado.' });
-    if (rows[0].estado === 'anulado') return res.status(409).json({ message: 'Un SAP anulado no se puede editar.' });
-    db.query(
-      'UPDATE sap_transferencia SET fecha_solicitud = ?, unidad_solicitante = ?, monto_cotizacion = ? WHERE id = ?',
-      [c.fecha_solicitud, c.unidad_solicitante, c.monto_cotizacion, id],
-      (err2) => {
-        if (err2) { console.error('[sap_transferencia] update:', err2); return error500(res); }
-        logEvent({
-          usuario_id: req.user.id, usuario_nombre: req.user.nombre || null, accion: 'ACTUALIZAR', modulo: 'sap-transferencia',
-          detalle: `Actualizó SAP Transferencia N° ${numero4(rows[0].numero)}-${rows[0].anio} — monto ${c.monto_cotizacion.toFixed(2)}`,
-          ip: getClientIP(req), metodo: req.method, ruta: req.originalUrl, resultado: 'EXITO',
-        });
-        res.json({ message: 'SAP actualizado correctamente.' });
-      }
-    );
+  puedeVerTodo(req, res, todo => {
+    db.query(`SELECT id, anio, numero, estado FROM sap_transferencia WHERE id = ?${todo ? '' : ' AND creado_por = ?'}`, todo ? [id] : [id, req.user.id], (err, rows) => {
+      if (err) { console.error('[sap_transferencia] update SELECT:', err); return error500(res); }
+      if (!rows.length) return res.status(404).json({ message: 'SAP no encontrado.' });
+      if (rows[0].estado === 'anulado') return res.status(409).json({ message: 'Un SAP anulado no se puede editar.' });
+      db.query(
+        'UPDATE sap_transferencia SET fecha_solicitud = ?, unidad_solicitante = ?, monto_cotizacion = ? WHERE id = ?',
+        [c.fecha_solicitud, c.unidad_solicitante, c.monto_cotizacion, id],
+        (err2) => {
+          if (err2) { console.error('[sap_transferencia] update:', err2); return error500(res); }
+          logEvent({
+            usuario_id: req.user.id, usuario_nombre: req.user.nombre || null, accion: 'ACTUALIZAR', modulo: 'sap-transferencia',
+            detalle: `Actualizó SAP Transferencia N° ${numero4(rows[0].numero)}-${rows[0].anio} — monto ${c.monto_cotizacion.toFixed(2)}`,
+            ip: getClientIP(req), metodo: req.method, ruta: req.originalUrl, resultado: 'EXITO',
+          });
+          res.json({ message: 'SAP actualizado correctamente.' });
+        }
+      );
+    });
   });
 };
 
@@ -157,19 +174,21 @@ exports.anular = (req, res) => {
   const motivo = limpiar(req.body.motivo);
   if (!motivo) return res.status(400).json({ message: 'Debe indicar el motivo de anulación.' });
   if (motivo.length > 500) return res.status(400).json({ message: 'El motivo no puede superar 500 caracteres.' });
-  db.query(
-    `UPDATE sap_transferencia SET estado = 'anulado', motivo_anulacion = ?, anulado_por = ?, fecha_anulacion = NOW()
-     WHERE id = ? AND estado = 'activo'`,
-    [motivo, req.user.id, id],
-    (err, result) => {
-      if (err) { console.error('[sap_transferencia] anular:', err); return error500(res); }
-      if (result.affectedRows === 0) return res.status(404).json({ message: 'SAP no encontrado o ya estaba anulado.' });
-      logEvent({
-        usuario_id: req.user.id, usuario_nombre: req.user.nombre || null, accion: 'ANULAR', modulo: 'sap-transferencia',
-        detalle: `Anuló SAP Transferencia ID #${id}. Motivo: ${motivo}`,
-        ip: getClientIP(req), metodo: req.method, ruta: req.originalUrl, resultado: 'EXITO',
-      });
-      res.json({ message: 'SAP anulado correctamente.' });
-    }
-  );
+  puedeVerTodo(req, res, todo => {
+    db.query(
+      `UPDATE sap_transferencia SET estado = 'anulado', motivo_anulacion = ?, anulado_por = ?, fecha_anulacion = NOW()
+       WHERE id = ? AND estado = 'activo'${todo ? '' : ' AND creado_por = ?'}`,
+      todo ? [motivo, req.user.id, id] : [motivo, req.user.id, id, req.user.id],
+      (err, result) => {
+        if (err) { console.error('[sap_transferencia] anular:', err); return error500(res); }
+        if (result.affectedRows === 0) return res.status(404).json({ message: 'SAP no encontrado o ya estaba anulado.' });
+        logEvent({
+          usuario_id: req.user.id, usuario_nombre: req.user.nombre || null, accion: 'ANULAR', modulo: 'sap-transferencia',
+          detalle: `Anuló SAP Transferencia ID #${id}. Motivo: ${motivo}`,
+          ip: getClientIP(req), metodo: req.method, ruta: req.originalUrl, resultado: 'EXITO',
+        });
+        res.json({ message: 'SAP anulado correctamente.' });
+      }
+    );
+  });
 };

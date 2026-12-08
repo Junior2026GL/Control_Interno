@@ -52,6 +52,7 @@ const MODULOS_LABELS = {
   'orden-checklist':         'Órdenes de Checklist',
   'sap-transferencia':       'SAP Transferencia',
   'orden-sap-transferencia': 'Órdenes de SAP Transferencia',
+  'sap-solo-propios':        'SAP Transferencia: ver solo los propios (restricción)',
   'ordenes-pago':            'Órdenes de Pago',
   'imprimir-firma':          'Imprimir Firma',
   'constancias':             'Constancias',
