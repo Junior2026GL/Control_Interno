@@ -2075,3 +2075,17 @@
 .ps-copy-btn:hover { background: #bbf7d0; transform: scale(1.08); }
 .ps-copy-btn:active { transform: scale(.94); }
 .ps-copy-btn.is-ok { background: #15803d; color: #fff; border-color: #15803d; }
+
+/* Monto en Registrar/Editar Ayuda: fuente sans y más grande para leer bien los números */
+.ps-form-group input.ps-monto-ayuda {
+  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.02em;
+  color: #1e293b;
+}
+.ps-form-group input.ps-monto-ayuda::placeholder {
+  font-weight: 400;
+  color: #94a3b8;
+}

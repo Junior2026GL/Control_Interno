@@ -2955,6 +2955,7 @@ export default function PresupuestoDiputados() {
                   <div className="ps-form-group">
                     <label><span className="ps-lbl-ico ps-lbl-L">L</span>Monto (L) *</label>
                     <input
+                      className="ps-monto-ayuda"
                       type="number"
                       min="0.01"
                       max="999999999.99"
@@ -3060,6 +3061,7 @@ export default function PresupuestoDiputados() {
                   <div className="ps-form-group">
                     <label><span className="ps-lbl-ico ps-lbl-L">L</span>Monto (L) *</label>
                     <input
+                      className="ps-monto-ayuda"
                       type="number"
                       min="0.01"
                       max="999999999.99"
