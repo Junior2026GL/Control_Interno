@@ -61,6 +61,9 @@ const DEPARTAMENTOS_HN = [
 ];
 const normTxt = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
+// Devuelve el nombre canónico del departamento (para que coincida con la lista) o ''
+const deptoDelDiputado = d => DEPARTAMENTOS_HN.find(x => normTxt(x) === normTxt(d || '')) || '';
+
 const EMPTY_AYUDA = {
   fecha: new Date().toISOString().slice(0, 10),
   concepto: '', beneficiario: '', beneficiario_dni: '', beneficiario_telefono: '', beneficiario_departamento: '', beneficiario_rtn: '', beneficiario_organizacion: '', numero_orden: '', numero_cheque: '', monto: '', observaciones: '',
@@ -2371,7 +2374,7 @@ export default function PresupuestoDiputados() {
                     {canEdit && (
                       <button
                         className="ps-btn-primary"
-                        onClick={() => { setAyudaForm({ ...EMPTY_AYUDA, observaciones: `AYUDA SOCIAL GESTIONADA Y DOCUMENTA POR HD : ${selectedDip?.nombre || ''}` }); setFormErr(''); setCensoStatus(null); setModal('ayuda'); }}
+                        onClick={() => { setAyudaForm({ ...EMPTY_AYUDA, beneficiario_departamento: deptoDelDiputado(selectedDip?.departamento), observaciones: `AYUDA SOCIAL GESTIONADA Y DOCUMENTA POR HD : ${selectedDip?.nombre || ''}` }); setFormErr(''); setCensoStatus(null); setModal('ayuda'); }}
                         disabled={presupuesto.disponible <= 0}
                         title={presupuesto.disponible <= 0 ? 'Presupuesto agotado' : ''}
                       >
@@ -2388,7 +2391,7 @@ export default function PresupuestoDiputados() {
                     {canEdit && presupuesto.disponible > 0 && (
                       <button
                         className="ps-btn-primary"
-                        onClick={() => { setAyudaForm({ ...EMPTY_AYUDA, observaciones: `AYUDA SOCIAL GESTIONADA Y DOCUMENTA POR HD : ${selectedDip?.nombre || ''}` }); setFormErr(''); setCensoStatus(null); setModal('ayuda'); }}
+                        onClick={() => { setAyudaForm({ ...EMPTY_AYUDA, beneficiario_departamento: deptoDelDiputado(selectedDip?.departamento), observaciones: `AYUDA SOCIAL GESTIONADA Y DOCUMENTA POR HD : ${selectedDip?.nombre || ''}` }); setFormErr(''); setCensoStatus(null); setModal('ayuda'); }}
                       >
                         <FiPlus size={14} /> Registrar primera ayuda
                       </button>
