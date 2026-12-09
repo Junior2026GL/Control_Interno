@@ -2078,9 +2078,9 @@
 
 /* Monto en Registrar/Editar Ayuda: fuente sans y más grande para leer bien los números */
 .ps-form-group input.ps-monto-ayuda {
-  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-family: Verdana, Tahoma, Arial, sans-serif !important;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.02em;
   color: #1e293b;
