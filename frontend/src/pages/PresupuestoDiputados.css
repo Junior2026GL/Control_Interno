@@ -2089,3 +2089,12 @@
   font-weight: 400;
   color: #94a3b8;
 }
+
+/* Presupuesto disponible: mismo tipo de fuente que el monto, mas grande */
+.ps-avail-badge strong {
+  font-family: Verdana, Tahoma, Arial, sans-serif !important;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.02em;
+}
