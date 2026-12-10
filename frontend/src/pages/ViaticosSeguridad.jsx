@@ -544,7 +544,7 @@ export default function ViaticosSeguridad() {
   return (
     <div className="page-shell">
       <Navbar />
-      <div className="bod-container">
+      <div className="bod-container vs-pagina">
 
         {toast && <div className={`bod-toast ${toast.type === 'ok' ? 'bod-toast--ok' : 'bod-toast--err'}`}>{toast.msg}</div>}
 

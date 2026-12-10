@@ -324,3 +324,29 @@
 .vs-lista .vs-registrado { display: block; min-width: 90px; line-height: 1.3; }
 .vs-lista .vn-total { white-space: nowrap; }
 .vs-lista .bod-th-actions { width: 100px; }
+
+/* ── Cabecera, resumen y filtros de la lista ─────────────── */
+.vs-pagina { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+.vs-pagina input, .vs-pagina select, .vs-pagina button { font-family: inherit; }
+.vs-pagina .bod-page-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -.01em; }
+.vs-pagina .bod-page-sub { font-size: .85rem; }
+
+/* Tarjetas de resumen: número grande con franja de color */
+.vs-pagina .bod-stat {
+  position: relative; overflow: hidden; gap: 1rem;
+  padding: 1rem 1.3rem; border-radius: 16px;
+}
+.vs-pagina .bod-stat::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: linear-gradient(to bottom, #274C8D, #4a7fd4);
+}
+.vs-pagina .bod-stat:has(.bod-stat__icon--amber)::before { background: linear-gradient(to bottom, #ca8a04, #facc15); }
+.vs-pagina .bod-stat__icon { width: 48px; height: 48px; border-radius: 14px; }
+.vs-pagina .bod-stat__label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; color: #6b7280; }
+.vs-pagina .bod-stat__value { font-size: 1.9rem; font-weight: 800; line-height: 1.1; color: #0f2044; }
+
+/* Filtros */
+.vs-pagina .bod-toolbar__input { height: 44px; font-size: .92rem; }
+.vs-pagina .bod-filter-date-group { height: 44px; }
+.vs-pagina .bod-filter-date-label { font-weight: 700; }
+.vs-pagina .bod-btn--clear { height: 44px; padding: 0 1rem; }
