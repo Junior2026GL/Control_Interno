@@ -502,7 +502,12 @@ export default function Viaticos() {
                     <td>{v.lugar}</td>
                     <td className="vt-motivo-cell">{v.motivo_viaje}</td>
                     <td>{formatDate(v.fecha_inicio)} – {formatDate(v.fecha_fin)}<br/><span className="vt-dias">{v.periodo_dias} días</span></td>
-                    <td>{v.elaborado_por_nombre}</td>
+                    <td style={{ lineHeight: 1.3 }}>{(() => {
+                      const p = String(v.elaborado_por_nombre || '').trim().split(/\s+/).filter(Boolean);
+                      if (p.length === 0) return '—';
+                      if (p.length === 1) return p[0];
+                      return <>{p[0]}<br />{p.slice(1).join(' ')}</>;
+                    })()}</td>
                     <td>
                       <div className="vt-actions">
                         <button className="vt-icon-btn vt-view" title="Ver detalle" onClick={() => handleView(v.id)}>

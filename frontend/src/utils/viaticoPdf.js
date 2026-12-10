@@ -372,6 +372,11 @@ function dibujar(doc, v, logoData, k) {
   renglon(4, 'FIRMA:', '', ESPACIO_FIRMA);
 
   /* ─ PIE DE PÁGINA (todas las hojas) ─ */
+  // Iniciales de quien elaboró: primera letra del nombre y del apellido (RU, ZZ)
+  const partesElab = String(v.elaborado_por_nombre || '').trim().split(/\s+/).filter(Boolean);
+  const iniciales = partesElab.length === 0 ? ''
+    : partesElab.length === 1 ? partesElab[0][0].toUpperCase()
+    : (partesElab[0][0] + partesElab[1][0]).toUpperCase();
   const totalPaginas = doc.getNumberOfPages();
   for (let pg = 1; pg <= totalPaginas; pg++) {
     doc.setPage(pg);
@@ -380,6 +385,7 @@ function dibujar(doc, v, logoData, k) {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...BLANCO);
     doc.text('Congreso Nacional - Pagaduría Especial', M + 3, FY + FH * 0.65);
     doc.text(`Página ${pg} de ${totalPaginas}`, W / 2, FY + FH * 0.65, { align: 'center' });
+    if (iniciales) doc.text(iniciales, M + CW - 3, FY + FH * 0.65, { align: 'right' });
   }
 }
 
