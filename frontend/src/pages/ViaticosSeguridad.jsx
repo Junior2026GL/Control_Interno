@@ -594,7 +594,7 @@ export default function ViaticosSeguridad() {
           </div>
         </div>
 
-        <div className="bod-card">
+        <div className="bod-card vs-lista">
           <div className="bod-table-info">
             <span className="bod-table-info__range">
               {filtered.length === 0 ? <span>0 registros</span> : <><strong>{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)}</strong> de <strong>{filtered.length}</strong></>}
