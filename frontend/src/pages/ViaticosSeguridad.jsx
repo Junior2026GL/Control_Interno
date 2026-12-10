@@ -621,7 +621,13 @@ export default function ViaticosSeguridad() {
                         <td><span className="bod-name">{r.nombre_beneficiario}</span></td>
                         <td><div className="vn-mision">{r.mision}</div><span className="bod-depto-chip">{r.lugar}</span></td>
                         <td><span className="bod-fecha">{fmtFecha(r.periodo_desde)}</span><span className="vn-sep">→</span><span className="bod-fecha">{fmtFecha(r.periodo_hasta)}</span></td>
-                        <td><span className="vs-registrado">{r.registrado_por || "—"}</span></td>
+                        <td><span className="vs-registrado">{(() => {
+                          const p = String(r.registrado_por || '').trim().split(/\s+/).filter(Boolean);
+                          if (p.length === 0) return '—';
+                          if (p.length === 1) return p[0];
+                          const k = Math.ceil(p.length / 2);
+                          return <>{p.slice(0, k).join(' ')}<br />{p.slice(k).join(' ')}</>;
+                        })()}</span></td>
                         <td className="bod-td-center"><span className="vn-total">{fmtMonto(r.gran_total)}</span></td>
                         <td>
                           <div className="bod-actions">
